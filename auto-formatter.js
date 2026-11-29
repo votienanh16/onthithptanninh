@@ -1,0 +1,2541 @@
+(function () {
+  'use strict';
+
+  const STYLE_ID = 'af-styles';
+  const MODAL_ID = 'af-modal-backdrop';
+  const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+
+  let lastFormatterResult = null;
+
+  // =========================================================================
+  // 1. CSS & 1-STEP SOLID OPAQUE SUMMARY MODAL (.af- PREFIX ONLY)
+  // =========================================================================
+  function injectStyles() {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+      .af-hidden {
+        display: none !important;
+        pointer-events: none !important;
+        visibility: hidden !important;
+      }
+      .af-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.72) !important;
+        background-color: rgba(15, 23, 42, 0.72) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        opacity: 1 !important;
+        overflow-y: auto;
+      }
+      .af-modal-card {
+        width: 100%;
+        max-width: min(560px, calc(100vw - 1.5rem));
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: 24px;
+        padding: 22px 24px;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        color: #1e293b !important;
+        border: 2px solid #fbcfe8;
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+        opacity: 1 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-sizing: border-box;
+        font-family: 'Quicksand', sans-serif;
+      }
+      html[data-theme="dark"] .af-modal-card {
+        background: #1e293b !important;
+        background-color: #1e293b !important;
+        background-image: none !important;
+        color: #f8fafc !important;
+        border-color: #334155;
+        box-shadow: 0 24px 50px rgba(2, 6, 23, 0.75);
+      }
+      .af-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1.5px solid #f1f5f9;
+      }
+      html[data-theme="dark"] .af-header {
+        border-bottom-color: #334155;
+      }
+      .af-title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+      .af-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #db2777;
+        margin-bottom: 4px;
+      }
+      html[data-theme="dark"] .af-kicker {
+        color: #f472b6;
+      }
+      .af-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.3;
+        color: #0f172a;
+      }
+      html[data-theme="dark"] .af-title {
+        color: #f8fafc;
+      }
+      .af-subtitle {
+        margin: 4px 0 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        word-break: break-word;
+      }
+      html[data-theme="dark"] .af-subtitle {
+        color: #94a3b8;
+      }
+      .af-close-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9999px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .af-close-btn:hover {
+        background: #ffe4e6;
+        color: #e11d48;
+      }
+      html[data-theme="dark"] .af-close-btn {
+        background: #334155;
+        border-color: #475569;
+        color: #f1f5f9;
+      }
+      .af-body {
+        padding-top: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .af-parts-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .af-stat-box {
+        border-radius: 14px;
+        padding: 10px 10px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        text-align: center;
+      }
+      .af-stat-box.af-pink {
+        background: #fdf2f8;
+        border-color: #fbcfe8;
+      }
+      .af-stat-box.af-emerald {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+      }
+      .af-stat-box.af-amber {
+        background: #fffbeb;
+        border-color: #fde68a;
+      }
+      html[data-theme="dark"] .af-stat-box {
+        background: #0f172a;
+        border-color: #334155;
+      }
+      html[data-theme="dark"] .af-stat-box.af-pink {
+        background: #2b1a28;
+        border-color: #831843;
+      }
+      html[data-theme="dark"] .af-stat-box.af-emerald {
+        background: #132e26;
+        border-color: #065f46;
+      }
+      html[data-theme="dark"] .af-stat-box.af-amber {
+        background: #2e2415;
+        border-color: #92400e;
+      }
+      .af-stat-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: #475569;
+      }
+      html[data-theme="dark"] .af-stat-label {
+        color: #cbd5e1;
+      }
+      .af-stat-value {
+        font-size: 18px;
+        font-weight: 900;
+        margin-top: 2px;
+        color: #0f172a;
+      }
+      html[data-theme="dark"] .af-stat-value {
+        color: #f8fafc;
+      }
+      .af-media-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        color: #334155;
+      }
+      html[data-theme="dark"] .af-media-strip {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+      .af-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+      }
+      html[data-theme="dark"] .af-pill {
+        background: #1e293b;
+        border-color: #475569;
+        color: #f8fafc;
+      }
+      .af-source-box {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: #ecfdf5;
+        border: 1.5px solid #a7f3d0;
+        color: #065f46;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      html[data-theme="dark"] .af-source-box {
+        background: #132e26;
+        border-color: #047857;
+        color: #d1fae5;
+      }
+      .af-source-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .af-source-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: #ffffff;
+        border: 1px solid #6ee7b7;
+        color: #047857;
+      }
+      html[data-theme="dark"] .af-source-tag {
+        background: #0f172a;
+        border-color: #059669;
+        color: #6ee7b7;
+      }
+      .af-info-note {
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: #fffbeb;
+        border: 1.5px solid #fde68a;
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.45;
+      }
+      html[data-theme="dark"] .af-info-note {
+        background: #2e2415;
+        border-color: #92400e;
+        color: #fde68a;
+      }
+      .af-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1.5px solid #f1f5f9;
+      }
+      html[data-theme="dark"] .af-actions {
+        border-top-color: #334155;
+      }
+      .af-btn {
+        border: none;
+        border-radius: 14px;
+        padding: 11px 16px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: inherit;
+        transition: transform 0.14s ease, opacity 0.14s ease;
+      }
+      .af-btn:active {
+        transform: translateY(1px);
+      }
+      .af-btn-primary {
+        background: #ec4899;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(236, 72, 153, 0.28);
+      }
+      .af-btn-primary:hover {
+        background: #db2777;
+      }
+      .af-btn-secondary {
+        background: #f1f5f9;
+        color: #1e293b;
+        border: 1.5px solid #cbd5e1;
+      }
+      .af-btn-secondary:hover {
+        background: #e2e8f0;
+      }
+      html[data-theme="dark"] .af-btn-secondary {
+        background: #334155;
+        color: #f8fafc;
+        border-color: #475569;
+      }
+      @media (max-width: 520px) {
+        .af-backdrop {
+          padding: 10px;
+        }
+        .af-modal-card {
+          padding: 14px 14px;
+          border-radius: 18px;
+          max-height: 92dvh;
+        }
+        .af-header {
+          padding-bottom: 8px;
+        }
+        .af-title {
+          font-size: 16px;
+        }
+        .af-body {
+          padding-top: 10px;
+          gap: 8px;
+        }
+        .af-parts-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+        }
+        .af-stat-box {
+          padding: 7px 6px;
+          border-radius: 12px;
+        }
+        .af-stat-value {
+          font-size: 15px;
+        }
+        .af-media-strip {
+          padding: 7px 9px;
+          gap: 5px;
+        }
+        .af-source-box {
+          padding: 9px 10px;
+        }
+        .af-source-tags {
+          margin-top: 5px;
+          gap: 4px;
+        }
+        .af-info-note {
+          padding: 7px 10px;
+          font-size: 11.5px;
+        }
+        .af-actions {
+          flex-direction: column-reverse;
+          gap: 7px;
+          padding-top: 6px;
+        }
+        .af-btn {
+          width: 100%;
+          padding: 9px 12px;
+          font-size: 12.5px;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function escapeText(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function ensureModal() {
+    injectStyles();
+    let backdrop = document.getElementById(MODAL_ID);
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
+    backdrop.id = MODAL_ID;
+    backdrop.className = 'af-backdrop af-hidden';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'af-modal-title');
+    backdrop.innerHTML = `
+      <div class="af-modal-card" role="document">
+        <div class="af-header">
+          <div class="af-title-wrap">
+            <div class="af-kicker">✨ Tự Động Chuẩn Hóa Đề Thi</div>
+            <h3 id="af-modal-title" class="af-title">Đã chuẩn hóa đề thi thành công</h3>
+            <p id="af-modal-subtitle" class="af-subtitle"></p>
+          </div>
+          <button id="af-modal-close" type="button" class="af-close-btn" aria-label="Đóng">&times;</button>
+        </div>
+        <div id="af-modal-body" class="af-body"></div>
+      </div>
+    `;
+
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) {
+        closeSummaryModal();
+      }
+    });
+
+    document.body.appendChild(backdrop);
+
+    const closeBtn = document.getElementById('af-modal-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeSummaryModal);
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const el = document.getElementById(MODAL_ID);
+        if (el && !el.classList.contains('af-hidden')) {
+          closeSummaryModal();
+        }
+      }
+    });
+
+    return backdrop;
+  }
+
+  function closeSummaryModal() {
+    const backdrop = document.getElementById(MODAL_ID);
+    if (backdrop) {
+      backdrop.classList.add('af-hidden');
+    }
+  }
+
+  function openSummaryModal(result) {
+    if (!result || !result.stats) return;
+    lastFormatterResult = result;
+    const backdrop = ensureModal();
+    const s = result.stats;
+
+    const titleEl = document.getElementById('af-modal-title');
+    const subEl = document.getElementById('af-modal-subtitle');
+    const bodyEl = document.getElementById('af-modal-body');
+
+    if (titleEl) {
+      titleEl.textContent = s.totalQuestions > 0
+        ? `Chuẩn hóa hoàn tất (${s.totalQuestions} câu)`
+        : 'Đã xử lý nội dung đề thi';
+    }
+    if (subEl) {
+      const filePart = result.fileName ? `Tệp: ${result.fileName}` : 'Nguồn: Văn bản soạn thảo';
+      const msText = typeof s.elapsedMs === 'number' ? ` • ${Math.max(1, Math.round(s.elapsedMs))} ms` : '';
+      subEl.textContent = filePart + msText;
+    }
+
+    const sourceLabels = {
+      star: 'Dấu * có sẵn',
+      underline: 'Gạch chân',
+      color: 'Chữ đỏ / Màu nổi bật',
+      highlight: 'Tô nền Highlight',
+      bold: 'In đậm đặc biệt',
+      tableKey: 'Bảng / Khối đáp án cuối đề'
+    };
+
+    const sourceEntries = Object.entries(s.sources || {}).filter(([, count]) => count > 0);
+    const sourceTagsHtml = sourceEntries.length > 0
+      ? `<div class="af-source-tags">${sourceEntries.map(([k, count]) =>
+          `<span class="af-source-tag">✓ ${escapeText(sourceLabels[k] || k)}: ${count} câu</span>`
+        ).join('')}</div>`
+      : '';
+
+    const missingHtml = s.missingAnswerCount > 0
+      ? `<div class="af-info-note">ℹ️ Có ${s.missingAnswerCount} câu chưa có đáp án đánh dấu trong file gốc (hệ thống giữ mặc định để vào làm bài ngay).</div>`
+      : '';
+
+    const essayHtml = s.essayRemovedCount > 0
+      ? `<span class="af-pill">✂️ Đã bỏ ${s.essayRemovedCount} mục Tự luận</span>`
+      : '';
+
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="af-parts-grid">
+          <div class="af-stat-box af-pink">
+            <div class="af-stat-label">Phần I (4 lựa chọn)</div>
+            <div class="af-stat-value">${s.part1Count} câu</div>
+          </div>
+          <div class="af-stat-box af-emerald">
+            <div class="af-stat-label">Phần II (Đúng/Sai)</div>
+            <div class="af-stat-value">${s.part2Count} câu</div>
+          </div>
+          <div class="af-stat-box af-amber">
+            <div class="af-stat-label">Phần III (Trả lời ngắn)</div>
+            <div class="af-stat-value">${s.part3Count} câu</div>
+          </div>
+        </div>
+
+        <div class="af-media-strip">
+          <span class="af-pill">∑ Công thức giữ nguyên: ${s.formulaCount}</span>
+          <span class="af-pill">🖼️ Hình ảnh / Đồ thị: ${s.imageCount}</span>
+          ${essayHtml}
+        </div>
+
+        <div class="af-source-box">
+          <div>🎯 Tự động nhận diện đáp án: <strong>${s.recognizedCount}/${s.totalQuestions} câu</strong></div>
+          ${sourceTagsHtml}
+        </div>
+
+        ${missingHtml}
+
+        <div class="af-actions">
+          <button id="af-btn-download-txt" type="button" class="af-btn af-btn-secondary">
+            📥 Tải bản đề đã chuẩn hóa (.txt)
+          </button>
+          <button id="af-btn-start-exam" type="button" class="af-btn af-btn-primary">
+            🚀 Tạo bài thi &amp; Vào làm ngay
+          </button>
+        </div>
+      `;
+
+      const startBtn = document.getElementById('af-btn-start-exam');
+      const dlBtn = document.getElementById('af-btn-download-txt');
+      if (startBtn) {
+        startBtn.addEventListener('click', function () {
+          closeSummaryModal();
+          if (typeof window.saveCreatedExam === 'function') {
+            window.saveCreatedExam(true);
+          }
+        });
+      }
+      if (dlBtn) {
+        dlBtn.addEventListener('click', function () {
+          downloadNormalizedTxt();
+        });
+      }
+    }
+
+    backdrop.classList.remove('af-hidden');
+  }
+
+  // =========================================================================
+  // 2. HTML SANITIZATION & KATEX RE-RENDER HELPERS
+  // =========================================================================
+  function sanitizeImageDataOrHttps(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (/^data:image\/(?:png|jpeg|jpg|gif|webp|bmp)(?:;charset=[^;]+)?;base64,[a-zA-Z0-9+/=\s]+$/i.test(trimmed)) {
+      return trimmed.replace(/\s+/g, '');
+    }
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+
+  function sanitizeExamHtml(rawHtml) {
+    if (rawHtml === null || rawHtml === undefined) return '';
+    const str = String(rawHtml);
+    if (!str) return '';
+
+    const protectedMath = str.replace(/<(?![a-zA-Z/!])/g, '&lt;');
+    let clean = protectedMath;
+
+    if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+      clean = window.DOMPurify.sanitize(protectedMath, {
+        ALLOWED_TAGS: [
+          'img', 'sup', 'sub', 'br', 'p', 'div', 'span',
+          'b', 'strong', 'i', 'em', 'u',
+          'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'
+        ],
+        ALLOWED_ATTR: ['src', 'class', 'alt', 'colspan', 'rowspan'],
+        ALLOW_DATA_ATTR: false,
+        FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'svg', 'math', 'style', 'link', 'form', 'input'],
+        FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'style'],
+        ALLOWED_URI_REGEXP: /^(?:https?:|data:image\/(?:png|jpeg|jpg|gif|webp|bmp)(?:;charset=[^;]+)?;base64,)/i
+      });
+    } else {
+      clean = protectedMath
+        .replace(/<\s*(script|iframe|object|embed|svg|math|style|link|form|input)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/\bon\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    }
+
+    clean = clean.replace(/<img\b([^>]*)>/gi, function (_full, attrs) {
+      const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const safeSrc = sanitizeImageDataOrHttps((srcMatch && (srcMatch[1] || srcMatch[2])) || '');
+      if (!safeSrc) return '';
+      const cls = /\bexam-illustration\b/i.test(attrs) ? 'exam-illustration' : 'inline-formula';
+      return `<img src="${escapeText(safeSrc)}" class="${cls}">`;
+    });
+
+    return clean;
+  }
+
+  function triggerKatexOnElement(targetEl) {
+    if (!targetEl) return;
+    if (typeof window.renderMathInElement === 'function') {
+      try {
+        window.renderMathInElement(targetEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      } catch (e) { }
+    }
+  }
+
+  // =========================================================================
+  // 3. WORD EQUATION (OMML) -> LATEX CONVERTER
+  // =========================================================================
+  const OMML_SYMBOL_MAP = {
+    '×': '\\times ', '÷': '\\div ', '±': '\\pm ', '∓': '\\mp ',
+    '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '≈': '\\approx ', '≡': '\\equiv ',
+    '∞': '\\infty ', '→': '\\to ', '⇒': '\\Rightarrow ', '⇔': '\\Leftrightarrow ',
+    '←': '\\leftarrow ', '∈': '\\in ', '∉': '\\notin ', '⊂': '\\subset ',
+    '⊆': '\\subseteq ', '∪': '\\cup ', '∩': '\\cap ', '∅': '\\emptyset ',
+    '∀': '\\forall ', '∃': '\\exists ', '∂': '\\partial ', '∇': '\\nabla ',
+    '⋅': '\\cdot ', '·': '\\cdot ', '°': '^\\circ ', '′': "'", '″': "''",
+    'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ', 'δ': '\\delta ',
+    'ε': '\\varepsilon ', 'ζ': '\\zeta ', 'η': '\\eta ', 'θ': '\\theta ',
+    'λ': '\\lambda ', 'μ': '\\mu ', 'ν': '\\nu ', 'ξ': '\\xi ',
+    'π': '\\pi ', 'ρ': '\\rho ', 'σ': '\\sigma ', 'τ': '\\tau ',
+    'φ': '\\varphi ', 'ϕ': '\\phi ', 'χ': '\\chi ', 'ψ': '\\psi ', 'ω': '\\omega ',
+    'Δ': '\\Delta ', 'Σ': '\\Sigma ', 'Π': '\\Pi ', 'Ω': '\\Omega ', 'Φ': '\\Phi ',
+    'ℝ': '\\mathbb{R}', 'ℤ': '\\mathbb{Z}', 'ℕ': '\\mathbb{N}', 'ℚ': '\\mathbb{Q}', 'ℂ': '\\mathbb{C}',
+    '∑': '\\sum ', '∏': '\\prod ', '∫': '\\int ', '∬': '\\iint ', '∮': '\\oint ',
+    '⊥': '\\perp ', '∥': '\\parallel ', '∠': '\\angle ', '△': '\\triangle ', '√': '\\sqrt'
+  };
+
+  function localName(node) {
+    return node ? (node.localName || (node.nodeName ? node.nodeName.replace(/^.*:/, '') : '')) : '';
+  }
+
+  function directChildByLocal(node, name) {
+    if (!node || !node.childNodes) return null;
+    for (let i = 0; i < node.childNodes.length; i++) {
+      const ch = node.childNodes[i];
+      if (ch.nodeType === 1 && localName(ch) === name) return ch;
+    }
+    return null;
+  }
+
+  function directChildrenByLocal(node, name) {
+    const out = [];
+    if (!node || !node.childNodes) return out;
+    for (let i = 0; i < node.childNodes.length; i++) {
+      const ch = node.childNodes[i];
+      if (ch.nodeType === 1 && localName(ch) === name) out.push(ch);
+    }
+    return out;
+  }
+
+  function getAttrAny(el, attrName) {
+    if (!el || !el.attributes) return '';
+    for (let i = 0; i < el.attributes.length; i++) {
+      const a = el.attributes[i];
+      if (a.localName === attrName || a.name === attrName || a.name.endsWith(':' + attrName)) {
+        return a.value || '';
+      }
+    }
+    return '';
+  }
+
+  function mapMathChars(raw) {
+    let out = '';
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      out += OMML_SYMBOL_MAP[ch] !== undefined ? OMML_SYMBOL_MAP[ch] : ch;
+    }
+    return out;
+  }
+
+  function ommlNodeToLatex(node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return mapMathChars(node.nodeValue || '');
+    if (node.nodeType !== 1) return '';
+
+    const ln = localName(node);
+
+    if (ln === 'rPr' || ln === 'ctrlPr' || ln === 'fPr' || ln === 'radPr' || ln === 'dPr' ||
+        ln === 'naryPr' || ln === 'sSupPr' || ln === 'sSubPr' || ln === 'sSubSupPr' ||
+        ln === 'mPr' || ln === 'funcPr' || ln === 'accPr' || ln === 'barPr' || ln === 'limLowPr' ||
+        ln === 'limUppPr' || ln === 'eqArrPr' || ln === 'boxPr' || ln === 'oMathParaPr') {
+      return '';
+    }
+
+    if (ln === 't') {
+      return mapMathChars(node.textContent || '');
+    }
+
+    if (ln === 'r') {
+      let txt = '';
+      for (let i = 0; i < node.childNodes.length; i++) {
+        txt += ommlNodeToLatex(node.childNodes[i]);
+      }
+      return txt;
+    }
+
+    if (ln === 'f') {
+      const num = ommlNodeToLatex(directChildByLocal(node, 'num')).trim();
+      const den = ommlNodeToLatex(directChildByLocal(node, 'den')).trim();
+      const fPr = directChildByLocal(node, 'fPr');
+      const fTypeEl = fPr ? directChildByLocal(fPr, 'type') : null;
+      const fType = getAttrAny(fTypeEl, 'val');
+      if (fType === 'noBar') return `\\binom{${num}}{${den}}`;
+      return `\\frac{${num}}{${den}}`;
+    }
+
+    if (ln === 'rad') {
+      const deg = ommlNodeToLatex(directChildByLocal(node, 'deg')).trim();
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      return deg ? `\\sqrt[${deg}]{${base}}` : `\\sqrt{${base}}`;
+    }
+
+    if (ln === 'sSup') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const sup = ommlNodeToLatex(directChildByLocal(node, 'sup')).trim();
+      return `${base}^{${sup}}`;
+    }
+
+    if (ln === 'sSub') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const sub = ommlNodeToLatex(directChildByLocal(node, 'sub')).trim();
+      return `${base}_{${sub}}`;
+    }
+
+    if (ln === 'sSubSup') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const sub = ommlNodeToLatex(directChildByLocal(node, 'sub')).trim();
+      const sup = ommlNodeToLatex(directChildByLocal(node, 'sup')).trim();
+      return `${base}_{${sub}}^{${sup}}`;
+    }
+
+    if (ln === 'sPre') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const sub = ommlNodeToLatex(directChildByLocal(node, 'sub')).trim();
+      const sup = ommlNodeToLatex(directChildByLocal(node, 'sup')).trim();
+      return `{}_{${sub}}^{${sup}}${base}`;
+    }
+
+    if (ln === 'nary') {
+      const nPr = directChildByLocal(node, 'naryPr');
+      const chrEl = nPr ? directChildByLocal(nPr, 'chr') : null;
+      const chr = getAttrAny(chrEl, 'val') || '∫';
+      let op = '\\int';
+      if (chr === '∑') op = '\\sum';
+      else if (chr === '∏') op = '\\prod';
+      else if (chr === '∬') op = '\\iint';
+      else if (chr === '∮') op = '\\oint';
+      else if (chr === '⋃') op = '\\bigcup';
+      else if (chr === '⋂') op = '\\bigcap';
+      const sub = ommlNodeToLatex(directChildByLocal(node, 'sub')).trim();
+      const sup = ommlNodeToLatex(directChildByLocal(node, 'sup')).trim();
+      const e = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      return `${op}${sub ? `_{${sub}}` : ''}${sup ? `^{${sup}}` : ''} ${e}`;
+    }
+
+    if (ln === 'd') {
+      const dPr = directChildByLocal(node, 'dPr');
+      const begEl = dPr ? directChildByLocal(dPr, 'begChr') : null;
+      const endEl = dPr ? directChildByLocal(dPr, 'endChr') : null;
+      const begAttr = begEl ? getAttrAny(begEl, 'val') : '(';
+      const endAttr = endEl ? getAttrAny(endEl, 'val') : ')';
+      const escDelim = (d, fallback) => {
+        if (d === '') return '.';
+        if (d === '{') return '\\{';
+        if (d === '}') return '\\}';
+        if (d === '|') return '|';
+        return d || fallback;
+      };
+      const beg = begEl ? escDelim(begAttr, '(') : '(';
+      const end = endEl ? escDelim(endAttr, ')') : ')';
+      const es = directChildrenByLocal(node, 'e');
+      if (es.length === 1 && directChildByLocal(es[0], 'eqArr')) {
+        const eqArr = directChildByLocal(es[0], 'eqArr');
+        const rows = directChildrenByLocal(eqArr, 'e').map(r => ommlNodeToLatex(r).trim());
+        return `\\left${beg} \\begin{aligned} ${rows.join(' \\\\ ')} \\end{aligned} \\right${end}`;
+      }
+      const inner = es.map(e => ommlNodeToLatex(e).trim()).join(', ');
+      return `\\left${beg}${inner}\\right${end}`;
+    }
+
+    if (ln === 'eqArr') {
+      const rows = directChildrenByLocal(node, 'e').map(r => ommlNodeToLatex(r).trim());
+      return `\\begin{aligned} ${rows.join(' \\\\ ')} \\end{aligned}`;
+    }
+
+    if (ln === 'm') {
+      const rows = directChildrenByLocal(node, 'mr').map(mr =>
+        directChildrenByLocal(mr, 'e').map(cell => ommlNodeToLatex(cell).trim()).join(' & ')
+      );
+      return `\\begin{matrix} ${rows.join(' \\\\ ')} \\end{matrix}`;
+    }
+
+    if (ln === 'limLow') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const lim = ommlNodeToLatex(directChildByLocal(node, 'lim')).trim();
+      const baseCmd = /^(lim|min|max|sup|inf)$/i.test(base) ? `\\${base.toLowerCase()}` : base;
+      return `${baseCmd}_{${lim}}`;
+    }
+
+    if (ln === 'limUpp') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const lim = ommlNodeToLatex(directChildByLocal(node, 'lim')).trim();
+      return `\\overset{${lim}}{${base}}`;
+    }
+
+    if (ln === 'func') {
+      const fName = ommlNodeToLatex(directChildByLocal(node, 'fName')).trim();
+      const arg = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      const known = /^(sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|lim|det|gcd|max|min)$/i;
+      const cleanName = fName.replace(/\s+/g, '');
+      const cmd = known.test(cleanName) ? `\\${cleanName.toLowerCase()} ` : `${fName} `;
+      return `${cmd}${arg}`;
+    }
+
+    if (ln === 'acc') {
+      const accPr = directChildByLocal(node, 'accPr');
+      const chrEl = accPr ? directChildByLocal(accPr, 'chr') : null;
+      const chr = getAttrAny(chrEl, 'val');
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      if (chr === '⃗' || chr === '→' || chr === '\u20D7') return `\\vec{${base}}`;
+      if (chr === '^' || chr === '̂') return `\\hat{${base}}`;
+      return `\\overline{${base}}`;
+    }
+
+    if (ln === 'bar') {
+      const base = ommlNodeToLatex(directChildByLocal(node, 'e')).trim();
+      return `\\overline{${base}}`;
+    }
+
+    let combined = '';
+    for (let i = 0; i < node.childNodes.length; i++) {
+      combined += ommlNodeToLatex(node.childNodes[i]);
+    }
+    return combined;
+  }
+
+  function findFirstOmmlRPr(node) {
+    if (!node || node.nodeType !== 1) return null;
+    if (localName(node) === 'rPr' && node.namespaceURI === W_NS) return node;
+    for (let i = 0; i < node.childNodes.length; i++) {
+      const found = findFirstOmmlRPr(node.childNodes[i]);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function convertOmmlInDocument(xmlDoc) {
+    let formulaCount = 0;
+    const paras = Array.from(xmlDoc.getElementsByTagNameNS(M_NS, 'oMathPara'));
+    paras.forEach(para => {
+      if (!para.parentNode) return;
+      const innerMaths = directChildrenByLocal(para, 'oMath');
+      const latex = (innerMaths.length ? innerMaths : [para]).map(m => ommlNodeToLatex(m).trim()).filter(Boolean).join(' \\\\ ');
+      if (!latex) return;
+      const rEl = xmlDoc.createElementNS(W_NS, 'w:r');
+      const sampleRPr = findFirstOmmlRPr(para);
+      if (sampleRPr) rEl.appendChild(sampleRPr.cloneNode(true));
+      const tEl = xmlDoc.createElementNS(W_NS, 'w:t');
+      tEl.setAttribute('xml:space', 'preserve');
+      tEl.textContent = ` $${latex}$ `;
+      rEl.appendChild(tEl);
+      para.parentNode.replaceChild(rEl, para);
+      formulaCount++;
+    });
+
+    const singles = Array.from(xmlDoc.getElementsByTagNameNS(M_NS, 'oMath'));
+    singles.forEach(om => {
+      if (!om.parentNode) return;
+      const latex = ommlNodeToLatex(om).trim();
+      if (!latex) return;
+      const rEl = xmlDoc.createElementNS(W_NS, 'w:r');
+      const sampleRPr = findFirstOmmlRPr(om);
+      if (sampleRPr) rEl.appendChild(sampleRPr.cloneNode(true));
+      const tEl = xmlDoc.createElementNS(W_NS, 'w:t');
+      tEl.setAttribute('xml:space', 'preserve');
+      tEl.textContent = ` $${latex}$ `;
+      rEl.appendChild(tEl);
+      om.parentNode.replaceChild(rEl, om);
+      formulaCount++;
+    });
+
+    return formulaCount;
+  }
+
+  // =========================================================================
+  // 4. WORD XML STYLES, NUMBERING & RUN FORMATTING RESOLUTION
+  // =========================================================================
+  function parseStylesMap(stylesXmlStr) {
+    const map = {};
+    if (!stylesXmlStr) return map;
+    try {
+      const doc = new DOMParser().parseFromString(stylesXmlStr, 'application/xml');
+      const styles = Array.from(doc.getElementsByTagNameNS(W_NS, 'style'));
+      styles.forEach(st => {
+        const id = getAttrAny(st, 'styleId');
+        if (!id) return;
+        const rPr = directChildByLocal(st, 'rPr');
+        const pPr = directChildByLocal(st, 'pPr');
+        map[id] = {
+          basedOn: getAttrAny(directChildByLocal(st, 'basedOn'), 'val'),
+          rPr: rPr || null,
+          pPr: pPr || null
+        };
+      });
+    } catch (e) { }
+    return map;
+  }
+
+  function parseNumberingMap(numXmlStr) {
+    const numToAbstract = {};
+    const abstractLevels = {};
+    if (!numXmlStr) return { numToAbstract, abstractLevels };
+    try {
+      const doc = new DOMParser().parseFromString(numXmlStr, 'application/xml');
+      Array.from(doc.getElementsByTagNameNS(W_NS, 'abstractNum')).forEach(ab => {
+        const abId = getAttrAny(ab, 'abstractNumId');
+        if (!abId) return;
+        abstractLevels[abId] = {};
+        Array.from(ab.getElementsByTagNameNS(W_NS, 'lvl')).forEach(lvl => {
+          const ilvl = getAttrAny(lvl, 'ilvl') || '0';
+          const numFmt = getAttrAny(directChildByLocal(lvl, 'numFmt'), 'val') || 'decimal';
+          const lvlText = getAttrAny(directChildByLocal(lvl, 'lvlText'), 'val') || '%1.';
+          const start = parseInt(getAttrAny(directChildByLocal(lvl, 'start'), 'val') || '1', 10) || 1;
+          abstractLevels[abId][ilvl] = { numFmt, lvlText, start };
+        });
+      });
+      Array.from(doc.getElementsByTagNameNS(W_NS, 'num')).forEach(n => {
+        const nId = getAttrAny(n, 'numId');
+        const abId = getAttrAny(directChildByLocal(n, 'abstractNumId'), 'val');
+        if (nId && abId) numToAbstract[nId] = abId;
+      });
+    } catch (e) { }
+    return { numToAbstract, abstractLevels };
+  }
+
+  function formatNumberingLabel(lvlInfo, count) {
+    const idx = Math.max(1, count);
+    const fmt = (lvlInfo && lvlInfo.numFmt) || 'decimal';
+    let token = String(idx);
+    if (fmt === 'upperLetter') {
+      token = String.fromCharCode(64 + (((idx - 1) % 26) + 1));
+    } else if (fmt === 'lowerLetter') {
+      token = String.fromCharCode(96 + (((idx - 1) % 26) + 1));
+    }
+    const tpl = (lvlInfo && lvlInfo.lvlText) || (fmt === 'lowerLetter' ? '%1)' : '%1.');
+    return tpl.replace(/%\d+/g, token) + ' ';
+  }
+
+  function materializeWordNumbering(xmlDoc, numXmlStr) {
+    if (!numXmlStr) return;
+    const { numToAbstract, abstractLevels } = parseNumberingMap(numXmlStr);
+    const counters = {};
+    const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS(W_NS, 'p'));
+    paragraphs.forEach(p => {
+      const pPr = directChildByLocal(p, 'pPr');
+      if (!pPr) return;
+      const numPr = directChildByLocal(pPr, 'numPr');
+      if (!numPr) return;
+      const numId = getAttrAny(directChildByLocal(numPr, 'numId'), 'val');
+      const ilvl = getAttrAny(directChildByLocal(numPr, 'ilvl'), 'val') || '0';
+      const abId = numToAbstract[numId];
+      const lvlInfo = abId && abstractLevels[abId] ? abstractLevels[abId][ilvl] : null;
+      if (!lvlInfo || lvlInfo.numFmt === 'bullet' || lvlInfo.numFmt === 'none') return;
+
+      const cKey = `${numId}_${ilvl}`;
+      counters[cKey] = counters[cKey] === undefined ? lvlInfo.start : counters[cKey] + 1;
+      const labelText = formatNumberingLabel(lvlInfo, counters[cKey]);
+
+      const rEl = xmlDoc.createElementNS(W_NS, 'w:r');
+      const pRPr = directChildByLocal(pPr, 'rPr');
+      if (pRPr) rEl.appendChild(pRPr.cloneNode(true));
+      const tEl = xmlDoc.createElementNS(W_NS, 'w:t');
+      tEl.setAttribute('xml:space', 'preserve');
+      tEl.textContent = labelText;
+      rEl.appendChild(tEl);
+
+      if (pPr.nextSibling) p.insertBefore(rEl, pPr.nextSibling);
+      else p.appendChild(rEl);
+      pPr.removeChild(numPr);
+    });
+  }
+
+  function extractRPrFeatures(rPrNode, out) {
+    if (!rPrNode) return;
+    const uEl = directChildByLocal(rPrNode, 'u');
+    if (uEl) {
+      const val = (getAttrAny(uEl, 'val') || 'single').toLowerCase();
+      if (val && val !== 'none' && val !== '0' && val !== 'false') out.underline = true;
+      else out.underline = false;
+    }
+
+    const bEl = directChildByLocal(rPrNode, 'b');
+    if (bEl) {
+      const val = (getAttrAny(bEl, 'val') || 'true').toLowerCase();
+      out.bold = !(val === '0' || val === 'false' || val === 'off');
+    }
+
+    const colEl = directChildByLocal(rPrNode, 'color');
+    if (colEl) {
+      const val = (getAttrAny(colEl, 'val') || '').toUpperCase().replace(/^#/, '');
+      if (val && val !== 'AUTO') out.color = val;
+    }
+
+    const hlEl = directChildByLocal(rPrNode, 'highlight');
+    if (hlEl) {
+      const val = (getAttrAny(hlEl, 'val') || '').toLowerCase();
+      out.highlight = Boolean(val && val !== 'none' && val !== 'white');
+    }
+
+    const shdEl = directChildByLocal(rPrNode, 'shd');
+    if (shdEl) {
+      const fill = (getAttrAny(shdEl, 'fill') || '').toUpperCase();
+      if (fill && fill !== 'AUTO' && fill !== 'FFFFFF' && fill !== 'NONE' && fill !== 'CLEAR') {
+        out.shading = fill;
+      }
+    }
+  }
+
+  function resolveStyleChain(styleId, stylesMap, seen) {
+    const res = { underline: false, bold: false, color: '', highlight: false, shading: '' };
+    if (!styleId || !stylesMap[styleId]) return res;
+    seen = seen || new Set();
+    if (seen.has(styleId)) return res;
+    seen.add(styleId);
+    const st = stylesMap[styleId];
+    if (st.basedOn) Object.assign(res, resolveStyleChain(st.basedOn, stylesMap, seen));
+    if (st.rPr) extractRPrFeatures(st.rPr, res);
+    if (st.pPr) {
+      const shdEl = directChildByLocal(st.pPr, 'shd');
+      if (shdEl) {
+        const fill = (getAttrAny(shdEl, 'fill') || '').toUpperCase();
+        if (fill && fill !== 'AUTO' && fill !== 'FFFFFF' && fill !== 'NONE' && fill !== 'CLEAR') {
+          res.shading = fill;
+        }
+      }
+    }
+    return res;
+  }
+
+  function getRunEffectiveFormatting(runEl, pPrEl, stylesMap) {
+    const fmt = { underline: false, bold: false, color: '', highlight: false, shading: '' };
+    if (pPrEl) {
+      const pStyleId = getAttrAny(directChildByLocal(pPrEl, 'pStyle'), 'val');
+      if (pStyleId) Object.assign(fmt, resolveStyleChain(pStyleId, stylesMap));
+      const pShd = directChildByLocal(pPrEl, 'shd');
+      if (pShd) {
+        const fill = (getAttrAny(pShd, 'fill') || '').toUpperCase();
+        if (fill && fill !== 'AUTO' && fill !== 'FFFFFF' && fill !== 'NONE' && fill !== 'CLEAR') {
+          fmt.shading = fill;
+        }
+      }
+    }
+    const rPr = directChildByLocal(runEl, 'rPr');
+    if (rPr) {
+      const rStyleId = getAttrAny(directChildByLocal(rPr, 'rStyle'), 'val');
+      if (rStyleId) Object.assign(fmt, resolveStyleChain(rStyleId, stylesMap));
+      extractRPrFeatures(rPr, fmt);
+    }
+    return fmt;
+  }
+
+  function isRedHex(hex) {
+    if (!hex || !/^[0-9A-F]{6}$/i.test(hex)) return false;
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return r >= 150 && r > g * 1.7 && r > b * 1.7;
+  }
+
+  function isNeutralColor(hex) {
+    if (!hex) return true;
+    const u = hex.toUpperCase();
+    return u === 'AUTO' || u === '000000' || u === 'FFFFFF' || u === '111111' || u === '222222' || u === '333333';
+  }
+
+  // =========================================================================
+  // 5. XML TABLE PRE-PROCESSING (ANSWER KEY TABLES, 2-COL IMAGE TABLES, OPTION GRIDS)
+  // =========================================================================
+  function getElementPlainText(el) {
+    if (!el) return '';
+    let out = '';
+    const walk = (node) => {
+      if (node.nodeType === 3) {
+        out += node.nodeValue || '';
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      const ln = localName(node);
+      if (ln === 'tab') {
+        out += '\t';
+        return;
+      }
+      if (ln === 'br' || ln === 'cr') {
+        out += '\n';
+        return;
+      }
+      if (ln === 't') {
+        out += node.textContent || '';
+        return;
+      }
+      for (let i = 0; i < node.childNodes.length; i++) {
+        walk(node.childNodes[i]);
+      }
+      if (ln === 'p') out += '\n';
+    };
+    walk(el);
+    return out.replace(/\n+/g, ' ').replace(/[ \t]+/g, ' ').trim();
+  }
+
+  function elementHasImage(el) {
+    if (!el || el.nodeType !== 1) return false;
+    return (
+      el.getElementsByTagNameNS(W_NS, 'drawing').length > 0 ||
+      el.getElementsByTagNameNS(W_NS, 'pict').length > 0 ||
+      el.getElementsByTagName('v:imagedata').length > 0 ||
+      el.getElementsByTagName('a:blip').length > 0
+    );
+  }
+
+  function isBorderlessXmlTable(tblEl) {
+    const tblPr = directChildByLocal(tblEl, 'tblPr');
+    if (!tblPr) return true;
+    const borders = directChildByLocal(tblPr, 'tblBorders');
+    if (!borders) return true;
+    const sides = ['top', 'bottom', 'left', 'right', 'insideH', 'insideV'];
+    let hasVisibleBorder = false;
+    sides.forEach(s => {
+      const sideEl = directChildByLocal(borders, s);
+      if (sideEl) {
+        const val = (getAttrAny(sideEl, 'val') || '').toLowerCase();
+        if (val && val !== 'none' && val !== 'nil') {
+          hasVisibleBorder = true;
+        }
+      }
+    });
+    return !hasVisibleBorder;
+  }
+
+  function parseAnswerKeyTableRows(rows) {
+    const keys = { part1: {}, part2: {}, part3: {}, flat: {} };
+    if (!rows || rows.length === 0) return keys;
+
+    const cleanCells = rows.map(tr =>
+      directChildrenByLocal(tr, 'tc').map(tc => getElementPlainText(tc))
+    );
+
+    const assignKeyPair = (qNum, valStr) => {
+      const v = String(valStr || '').trim();
+      if (!qNum || !v) return;
+      keys.flat[qNum] = v;
+      if (/^[A-D]$/i.test(v)) {
+        keys.part1[qNum] = v.toUpperCase();
+      } else if (/^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(v)) {
+        const arr = v.replace(/[^ĐDSFTđdsft]/g, '').toUpperCase().split('').map(c => c === 'Đ' || c === 'D' || c === 'T');
+        keys.part2[qNum] = { a: arr[0], b: arr[1], c: arr[2], d: arr[3] };
+      } else {
+        const tfPairs = [...v.matchAll(/([a-d])\s*[\)\.\:\-]?\s*(Đúng|Sai|Đ|S|True|False|T|F)/gi)];
+        if (tfPairs.length >= 2) {
+          const tfObj = {};
+          tfPairs.forEach(m => {
+            const lbl = m[1].toLowerCase();
+            const flag = m[2].toUpperCase();
+            tfObj[lbl] = (flag === 'Đ' || flag === 'ĐÚNG' || flag === 'T' || flag === 'TRUE');
+          });
+          keys.part2[qNum] = tfObj;
+        } else {
+          keys.part3[qNum] = v;
+        }
+      }
+    };
+
+    // Case A: Horizontal grid e.g. Row 0 = [Câu, 1, 2, 3...], Row 1 = [Đáp án, A, C, D...]
+    for (let r = 0; r + 1 < cleanCells.length; r++) {
+      const r0 = cleanCells[r];
+      const r1 = cleanCells[r + 1];
+      if (r0.length >= 2 && r1.length === r0.length) {
+        const numHits = r0.filter(c => /^(?:C[aâ]u\s*)?\d{1,3}$/i.test(c.trim())).length;
+        const explicitHeaderGrid = numHits >= 1 && /^(?:C[aâ]u|STT|Question)/i.test((r0[0] || '').trim()) && /^(?:Đ[aá]p\s*[aá]n|Key)/i.test((r1[0] || '').trim());
+        if (numHits >= 2 || explicitHeaderGrid) {
+          for (let c = 0; c < r0.length; c++) {
+            const nm = r0[c].match(/^(?:C[aâ]u\s*)?(\d{1,3})$/i);
+            if (nm && r1[c]) {
+              assignKeyPair(parseInt(nm[1], 10), r1[c]);
+            }
+          }
+        }
+      }
+    }
+
+    // Case B: Vertical pairs [Câu 1 | A | Câu 2 | C] or [1 | A | 2 | B]
+    cleanCells.forEach(cells => {
+      for (let c = 0; c + 1 < cells.length; c += 2) {
+        const left = cells[c];
+        const right = cells[c + 1];
+        const nm = left.match(/^(?:C[aâ]u\s*)?(\d{1,3})[\.\:\)]?$/i);
+        if (nm && right && !/^(?:C[aâ]u|Đ[aá]p\s*[aá]n|STT)$/i.test(right)) {
+          assignKeyPair(parseInt(nm[1], 10), right);
+        }
+      }
+      // Case C: Packed cells like "1.A" or "2-C" or "3: 1,33"
+      cells.forEach(cell => {
+        const m = cell.match(/^(?:C[aâ]u\s*)?(\d{1,3})\s*[\.\:\-\)]\s*(.+)$/i);
+        if (m) {
+          assignKeyPair(parseInt(m[1], 10), m[2]);
+        }
+      });
+    });
+
+    // Case D: Part 2 matrix with columns [Ý/Lệnh hỏi | Câu 1 | Câu 2] and rows a, b, c, d
+    if (cleanCells.length >= 5) {
+      const header = cleanCells[0];
+      const qCols = [];
+      header.forEach((h, cIdx) => {
+        const hm = h.match(/(?:C[aâ]u\s*)?(\d{1,3})/i);
+        if (hm) qCols.push({ cIdx, qNum: parseInt(hm[1], 10) });
+      });
+      if (qCols.length >= 1) {
+        const tfRows = {};
+        for (let r = 1; r < cleanCells.length; r++) {
+          const first = (cleanCells[r][0] || '').trim().toLowerCase().replace(/[\)\.\:]/g, '');
+          if (['a', 'b', 'c', 'd'].includes(first)) {
+            qCols.forEach(({ cIdx, qNum }) => {
+              const val = (cleanCells[r][cIdx] || '').trim().toUpperCase();
+              if (/^(Đ|ĐÚNG|D|T|TRUE|S|SAI|F|FALSE)$/.test(val)) {
+                tfRows[qNum] = tfRows[qNum] || {};
+                tfRows[qNum][first] = (val === 'Đ' || val === 'ĐÚNG' || val === 'D' || val === 'T' || val === 'TRUE');
+              }
+            });
+          }
+        }
+        Object.keys(tfRows).forEach(qNum => {
+          keys.part2[Number(qNum)] = tfRows[qNum];
+        });
+      }
+    }
+
+    return keys;
+  }
+
+  function mergeExtractedKeyMaps(target, incoming) {
+    Object.assign(target.part1, incoming.part1 || {});
+    Object.assign(target.part2, incoming.part2 || {});
+    Object.assign(target.part3, incoming.part3 || {});
+    Object.assign(target.flat, incoming.flat || {});
+  }
+
+  function copyCellShadingToRuns(tcEl, xmlDoc) {
+    const tcPr = directChildByLocal(tcEl, 'tcPr');
+    const tcShd = tcPr ? directChildByLocal(tcPr, 'shd') : null;
+    if (!tcShd) return;
+    const fill = (getAttrAny(tcShd, 'fill') || '').toUpperCase();
+    if (!fill || fill === 'AUTO' || fill === 'FFFFFF' || fill === 'NONE' || fill === 'CLEAR') return;
+
+    Array.from(tcEl.getElementsByTagNameNS(W_NS, 'r')).forEach(r => {
+      let rPr = directChildByLocal(r, 'rPr');
+      if (!rPr) {
+        rPr = xmlDoc.createElementNS(W_NS, 'w:rPr');
+        r.insertBefore(rPr, r.firstChild);
+      }
+      if (!directChildByLocal(rPr, 'shd')) {
+        rPr.appendChild(tcShd.cloneNode(true));
+      }
+    });
+  }
+
+  function unwrapParagraphsFromCell(tcEl, xmlDoc) {
+    copyCellShadingToRuns(tcEl, xmlDoc);
+    return directChildrenByLocal(tcEl, 'p');
+  }
+
+  function preprocessXmlTables(xmlDoc) {
+    const body = xmlDoc.getElementsByTagNameNS(W_NS, 'body')[0];
+    if (!body) return { part1: {}, part2: {}, part3: {}, flat: {} };
+
+    const extractedTableKeys = { part1: {}, part2: {}, part3: {}, flat: {} };
+    let inBottomAnswerSection = false;
+    const children = Array.from(body.childNodes);
+
+    children.forEach(node => {
+      if (node.nodeType !== 1) return;
+      const ln = localName(node);
+
+      if (ln === 'p') {
+        const txt = getElementPlainText(node);
+        if (/^(?:BẢNG\s+ĐÁP\s*ÁN|ĐÁP\s*ÁN(?:\s+(?:CHI\s+TIẾT|THAM\s+KHẢO|PHẦN))?|HƯỚNG\s+DẪN\s+CHẤM|ANSWER\s+KEYS?)\b/i.test(txt)) {
+          inBottomAnswerSection = true;
+        }
+        return;
+      }
+
+      if (ln !== 'tbl') return;
+
+      const rows = directChildrenByLocal(node, 'tr');
+      const tableText = getElementPlainText(node);
+
+      // 1. Bottom Answer Key Table or Explicit Answer Grid Table
+      const looksLikeAnswerGrid =
+        inBottomAnswerSection ||
+        (/^(?:C[aâ]u|STT)\b/i.test(tableText) && /\bĐ[aá]p\s*[aá]n\b/i.test(tableText) && tableText.length < 1800) ||
+        (/^\s*(?:BẢNG\s+)?ĐÁP\s*ÁN\b/i.test(tableText) && !/Câu\s+\d+[\.\:]\s+\S{15,}/.test(tableText));
+
+      if (looksLikeAnswerGrid) {
+        const parsedKeys = parseAnswerKeyTableRows(rows);
+        if (Object.keys(parsedKeys.flat).length > 0 || Object.keys(parsedKeys.part2).length > 0) {
+          mergeExtractedKeyMaps(extractedTableKeys, parsedKeys);
+          body.removeChild(node);
+          return;
+        }
+      }
+
+      // 2. 2-Column Layout Table with Image on one side & Question Stem/Options on the other
+      const isTwoColLayout = rows.length >= 1 && rows.length <= 3 && rows.every(r => directChildrenByLocal(r, 'tc').length === 2);
+      const borderless = isBorderlessXmlTable(node);
+      if (isTwoColLayout && (borderless || rows.length === 1)) {
+        const leftCells = [];
+        const rightCells = [];
+        rows.forEach(r => {
+          const tcs = directChildrenByLocal(r, 'tc');
+          if (tcs[0]) leftCells.push(tcs[0]);
+          if (tcs[1]) rightCells.push(tcs[1]);
+        });
+        const leftHasImg = leftCells.some(elementHasImage);
+        const rightHasImg = rightCells.some(elementHasImage);
+        const leftTextLen = leftCells.map(getElementPlainText).join(' ').trim().length;
+        const rightTextLen = rightCells.map(getElementPlainText).join(' ').trim().length;
+
+        if ((rightHasImg && rightTextLen <= 60 && leftTextLen > 10) || (leftHasImg && leftTextLen <= 60 && rightTextLen > 10)) {
+          const textCells = rightHasImg && rightTextLen <= 60 ? leftCells : rightCells;
+          const imgCells = rightHasImg && rightTextLen <= 60 ? rightCells : leftCells;
+          const textParas = [];
+          textCells.forEach(tc => textParas.push(...unwrapParagraphsFromCell(tc, xmlDoc)));
+          const imgParas = [];
+          imgCells.forEach(tc => imgParas.push(...unwrapParagraphsFromCell(tc, xmlDoc)));
+
+          // Place stem paragraphs first, then illustration paragraphs, then option paragraphs
+          const stemParas = [];
+          const optionParas = [];
+          let hitOptions = false;
+          textParas.forEach(p => {
+            const pTxt = getElementPlainText(p);
+            if (/^\*?\s*(?:[A-D]\s*[\.\)]|[a-d]\s*\))/.test(pTxt)) {
+              hitOptions = true;
+            }
+            if (hitOptions) optionParas.push(p);
+            else stemParas.push(p);
+          });
+
+          const ordered = [...stemParas, ...imgParas, ...optionParas];
+          ordered.forEach(p => body.insertBefore(p.cloneNode(true), node));
+          body.removeChild(node);
+          return;
+        }
+      }
+
+      // 3. Borderless Option Grid Table (cells containing A., B., C., D. or a), b), c), d))
+      if (borderless) {
+        const allCellTexts = [];
+        rows.forEach(r => directChildrenByLocal(r, 'tc').forEach(tc => allCellTexts.push(getElementPlainText(tc))));
+        const optCellsCount = allCellTexts.filter(t => /^\*?\s*(?:[A-D]\s*[\.\)]|[a-d]\s*\))/.test(t)).length;
+        if (optCellsCount >= 2) {
+          rows.forEach(r => {
+            directChildrenByLocal(r, 'tc').forEach(tc => {
+              unwrapParagraphsFromCell(tc, xmlDoc).forEach(p => {
+                body.insertBefore(p.cloneNode(true), node);
+              });
+            });
+          });
+          body.removeChild(node);
+          return;
+        }
+      }
+    });
+
+    return extractedTableKeys;
+  }
+
+  // =========================================================================
+  // 6. XML RUN FORMATTING ANSWER DETECTION & STAR (*) INJECTION
+  // =========================================================================
+  function collectParagraphRuns(pEl, stylesMap) {
+    const pPr = directChildByLocal(pEl, 'pPr');
+    const items = [];
+    let offset = 0;
+
+    const walk = (node) => {
+      if (node.nodeType !== 1) return;
+      const ln = localName(node);
+      if (ln === 'pPr' || ln === 'bookmarkStart' || ln === 'bookmarkEnd') return;
+      if (ln === 'r') {
+        const fmt = getRunEffectiveFormatting(node, pPr, stylesMap);
+        for (let i = 0; i < node.childNodes.length; i++) {
+          const ch = node.childNodes[i];
+          if (ch.nodeType !== 1) continue;
+          const cln = localName(ch);
+          if (cln === 't') {
+            const txt = ch.textContent || '';
+            if (txt.length > 0) {
+              items.push({
+                tNode: ch,
+                text: txt,
+                start: offset,
+                end: offset + txt.length,
+                fmt
+              });
+              offset += txt.length;
+            }
+          } else if (cln === 'tab') {
+            items.push({ tNode: null, text: '\t', start: offset, end: offset + 1, fmt });
+            offset += 1;
+          } else if (cln === 'br' || cln === 'cr') {
+            items.push({ tNode: null, text: '\n', start: offset, end: offset + 1, fmt });
+            offset += 1;
+          }
+        }
+        return;
+      }
+      for (let i = 0; i < node.childNodes.length; i++) {
+        walk(node.childNodes[i]);
+      }
+    };
+
+    walk(pEl);
+    return {
+      pEl,
+      items,
+      fullText: items.map(it => it.text).join('')
+    };
+  }
+
+  function injectStarAtGlobalOffset(items, targetOffset) {
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it.tNode) continue;
+      if (targetOffset >= it.start && targetOffset < it.end) {
+        const localIdx = targetOffset - it.start;
+        const val = it.tNode.textContent || '';
+        if (val.slice(Math.max(0, localIdx - 2), localIdx).includes('*')) {
+          return false;
+        }
+        it.tNode.textContent = val.slice(0, localIdx) + '*' + val.slice(localIdx);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function summarizeOptionSliceFormatting(items, startPos, endPos) {
+    const markerEnd = Math.min(endPos, startPos + 3);
+    let markerUnderline = false;
+    let markerBold = false;
+    let markerColor = '';
+    let markerHighlight = false;
+    let markerShading = '';
+
+    let totalChars = 0;
+    let underlineChars = 0;
+    let boldChars = 0;
+    let highlightChars = 0;
+    let redChars = 0;
+    const colorCounts = {};
+
+    items.forEach(it => {
+      const ovStart = Math.max(startPos, it.start);
+      const ovEnd = Math.min(endPos, it.end);
+      if (ovEnd <= ovStart) return;
+      const sliceStr = it.text.slice(ovStart - it.start, ovEnd - it.start);
+      const nonWsLen = sliceStr.replace(/\s+/g, '').length;
+      if (nonWsLen === 0) return;
+
+      const overlapsMarker = ovStart < markerEnd;
+      if (overlapsMarker) {
+        if (it.fmt.underline) markerUnderline = true;
+        if (it.fmt.bold) markerBold = true;
+        if (it.fmt.color && !isNeutralColor(it.fmt.color)) markerColor = it.fmt.color;
+        if (it.fmt.highlight) markerHighlight = true;
+        if (it.fmt.shading) markerShading = it.fmt.shading;
+      }
+
+      totalChars += nonWsLen;
+      if (it.fmt.underline) underlineChars += nonWsLen;
+      if (it.fmt.bold) boldChars += nonWsLen;
+      if (it.fmt.highlight || it.fmt.shading) highlightChars += nonWsLen;
+      if (it.fmt.color && !isNeutralColor(it.fmt.color)) {
+        const c = it.fmt.color.toUpperCase();
+        colorCounts[c] = (colorCounts[c] || 0) + nonWsLen;
+        if (isRedHex(c)) redChars += nonWsLen;
+      }
+    });
+
+    let dominantColor = '';
+    let maxColorCnt = 0;
+    Object.keys(colorCounts).forEach(c => {
+      if (colorCounts[c] > maxColorCnt) {
+        maxColorCnt = colorCounts[c];
+        dominantColor = c;
+      }
+    });
+
+    return {
+      markerUnderline,
+      markerBold,
+      markerColor,
+      markerHighlight: markerHighlight || Boolean(markerShading),
+      totalChars,
+      underlineRatio: totalChars > 0 ? underlineChars / totalChars : 0,
+      boldRatio: totalChars > 0 ? boldChars / totalChars : 0,
+      highlightRatio: totalChars > 0 ? highlightChars / totalChars : 0,
+      redRatio: totalChars > 0 ? redChars / totalChars : 0,
+      dominantColor: dominantColor || markerColor || ''
+    };
+  }
+
+  function detectAndMarkXmlAnswers(xmlDoc, stylesMap) {
+    const body = xmlDoc.getElementsByTagNameNS(W_NS, 'body')[0];
+    if (!body) return { sourcesByQuestion: {} };
+
+    const paragraphs = directChildrenByLocal(body, 'p').map(p => collectParagraphRuns(p, stylesMap));
+    const questionGroups = [];
+    let currentGroup = null;
+    let currentPart = 1;
+    let stopped = false;
+
+    const proseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
+
+    paragraphs.forEach(pObj => {
+      if (stopped) return;
+      const trimmed = pObj.fullText.trim();
+      if (!trimmed) return;
+
+      if (/^(?:BẢNG\s+ĐÁP\s*ÁN|ANSWER\s+KEYS?|ĐÁP\s*ÁN\s+PHẦN\s*(?:III|3)|HƯỚNG\s+DẪN\s+CHẤM)\b/i.test(trimmed)) {
+        stopped = true;
+        return;
+      }
+      if (/^(?:PHẦN|Phần)\s+(?:IV|4|TỰ\s*LUẬN)\b/i.test(trimmed)) {
+        stopped = true;
+        return;
+      }
+      if (/^(?:PHẦN|Phần)\s+(?:II|2)\b/i.test(trimmed)) {
+        currentPart = 2;
+        return;
+      }
+      if (/^(?:PHẦN|Phần)\s+(?:III|3)\b/i.test(trimmed)) {
+        currentPart = 3;
+        return;
+      }
+      if (/^(?:PHẦN|Phần)\s+(?:I|1)\b/i.test(trimmed)) {
+        currentPart = 1;
+        return;
+      }
+
+      const qMatch = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?/i) ||
+        trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s+\S/);
+
+      if (qMatch) {
+        currentGroup = {
+          part: currentPart,
+          origNum: parseInt(qMatch[1], 10),
+          paragraphs: [pObj]
+        };
+        questionGroups.push(currentGroup);
+      } else if (currentGroup) {
+        currentGroup.paragraphs.push(pObj);
+      }
+    });
+
+    const sourcesByQuestion = {};
+
+    questionGroups.forEach((grp, gIdx) => {
+      const optionCandidates = [];
+      const tfCandidates = [];
+
+      grp.paragraphs.forEach(pObj => {
+        const text = pObj.fullText;
+        const trimmedStartIdx = text.search(/\S/);
+        if (trimmedStartIdx === -1) return;
+
+        // Find MCQ options A. B. C. D.
+        const mcqMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+        const validMcq = [];
+        mcqMatches.forEach(m => {
+          const ws = m[1] || '';
+          const marker = m[2] || '';
+          const pos = m.index + ws.length;
+          const before = text.slice(0, pos);
+          const hasStar = marker.includes('*');
+          const cleanBoundary = pos === trimmedStartIdx || ws.length >= 2 || ws.includes('\t') || !proseGuardRe.test(before);
+          if (hasStar || cleanBoundary) {
+            validMcq.push({ pos, marker });
+          }
+        });
+
+        if (validMcq.length >= 2 || (validMcq.length === 1 && validMcq[0].pos === trimmedStartIdx)) {
+          for (let k = 0; k < validMcq.length; k++) {
+            const startPos = validMcq[k].pos;
+            const endPos = k + 1 < validMcq.length ? validMcq[k + 1].pos : text.length;
+            const slice = text.slice(startPos, endPos);
+            const mLetter = slice.match(/^(\*?\s*)([A-D])(\*?\s*[\.\)])/);
+            if (mLetter) {
+              const letterOffset = startPos + mLetter[1].length;
+              const hasStar = slice.slice(0, 4).includes('*');
+              const fmtSummary = summarizeOptionSliceFormatting(pObj.items, startPos, endPos);
+              optionCandidates.push({
+                kind: 'mcq',
+                label: mLetter[2].toUpperCase(),
+                pObj,
+                letterOffset,
+                hasStar,
+                fmtSummary
+              });
+            }
+          }
+          return;
+        }
+
+        // Find TF statements a) b) c) d) or a. b. c. d.
+        const tfMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g)];
+        const validTf = [];
+        tfMatches.forEach(m => {
+          const ws = m[1] || '';
+          const marker = m[2] || '';
+          const pos = m.index + ws.length;
+          const hasStar = marker.includes('*');
+          const cleanBoundary = pos === trimmedStartIdx || ws.length >= 2 || ws.includes('\t');
+          if (hasStar || cleanBoundary) {
+            validTf.push({ pos, marker });
+          }
+        });
+
+        if (validTf.length >= 2 || (validTf.length === 1 && validTf[0].pos === trimmedStartIdx)) {
+          for (let k = 0; k < validTf.length; k++) {
+            const startPos = validTf[k].pos;
+            const endPos = k + 1 < validTf.length ? validTf[k + 1].pos : text.length;
+            const slice = text.slice(startPos, endPos);
+            const mLetter = slice.match(/^(\*?\s*)([a-d])(\*?\s*[\)\.])(?:\s|$)/);
+            if (mLetter) {
+              const letterOffset = startPos + mLetter[1].length;
+              const hasStar = slice.slice(0, 4).includes('*');
+              const fmtSummary = summarizeOptionSliceFormatting(pObj.items, startPos, endPos);
+              tfCandidates.push({
+                kind: 'tf',
+                label: mLetter[2].toLowerCase(),
+                pObj,
+                letterOffset,
+                hasStar,
+                fmtSummary
+              });
+            }
+          }
+        }
+      });
+
+      const classifyCandidateList = (candidates, isMcq) => {
+        if (candidates.length < 2) return null;
+
+        // Already has *
+        const starred = candidates.filter(c => c.hasStar);
+        if (starred.length > 0) {
+          return 'star';
+        }
+
+        // Determine baseline formatting across all candidates in this question
+        const colorFreq = {};
+        candidates.forEach(c => {
+          const col = c.fmtSummary.dominantColor || c.fmtSummary.markerColor || '';
+          if (col && !isNeutralColor(col)) {
+            colorFreq[col] = (colorFreq[col] || 0) + 1;
+          }
+        });
+        let majorityColor = '';
+        Object.keys(colorFreq).forEach(col => {
+          if (colorFreq[col] >= Math.max(2, candidates.length - 1)) {
+            majorityColor = col;
+          }
+        });
+
+        const boldMarkerCount = candidates.filter(c => c.fmtSummary.markerBold).length;
+        const boldBodyCount = candidates.filter(c => c.fmtSummary.boldRatio >= 0.6).length;
+        const underlineCount = candidates.filter(c => c.fmtSummary.markerUnderline || c.fmtSummary.underlineRatio >= 0.5).length;
+
+        const detectReason = (c) => {
+          const f = c.fmtSummary;
+          if (f.markerHighlight || f.highlightRatio >= 0.35) return 'highlight';
+          if ((f.markerUnderline || f.underlineRatio >= 0.5) && (!isMcq || underlineCount < candidates.length)) {
+            return 'underline';
+          }
+          const cCol = f.dominantColor || f.markerColor || '';
+          if (isRedHex(f.markerColor) || isRedHex(f.dominantColor) || f.redRatio >= 0.2) {
+            if (!isMcq || !isRedHex(majorityColor)) return 'color';
+          }
+          if (cCol && !isNeutralColor(cCol) && cCol !== majorityColor && (!isMcq || (colorFreq[cCol] || 0) === 1)) {
+            return 'color';
+          }
+          if (f.markerBold && boldMarkerCount > 0 && boldMarkerCount < candidates.length) {
+            return 'bold';
+          }
+          if (f.boldRatio >= 0.6 && boldBodyCount > 0 && boldBodyCount < candidates.length) {
+            return 'bold';
+          }
+          return '';
+        };
+
+        let detectedSource = '';
+        if (isMcq) {
+          let chosen = null;
+          let chosenReason = '';
+          for (let i = 0; i < candidates.length; i++) {
+            const reason = detectReason(candidates[i]);
+            if (reason) {
+              chosen = candidates[i];
+              chosenReason = reason;
+              break;
+            }
+          }
+          if (chosen) {
+            injectStarAtGlobalOffset(chosen.pObj.items, chosen.letterOffset);
+            detectedSource = chosenReason;
+          }
+        } else {
+          // Part 2 TF: multiple statements can be True
+          candidates.forEach(c => {
+            const reason = detectReason(c);
+            if (reason) {
+              injectStarAtGlobalOffset(c.pObj.items, c.letterOffset);
+              if (!detectedSource) detectedSource = reason;
+            }
+          });
+        }
+        return detectedSource || null;
+      };
+
+      const mcqSrc = optionCandidates.length >= 2 ? classifyCandidateList(optionCandidates, true) : null;
+      const tfSrc = tfCandidates.length >= 2 ? classifyCandidateList(tfCandidates, false) : null;
+      const key = `${grp.part}:${grp.origNum}:${gIdx}`;
+      if (mcqSrc) sourcesByQuestion[key] = mcqSrc;
+      else if (tfSrc) sourcesByQuestion[key] = tfSrc;
+    });
+
+    return { sourcesByQuestion };
+  }
+
+  // =========================================================================
+  // 7. DOM SERIALIZATION AFTER MAMMOTH & NORMALIZATION ENGINE (3 PARTS)
+  // =========================================================================
+  function getImageDimensions(dataUrl) {
+    return new Promise(resolve => {
+      if (!dataUrl || typeof dataUrl !== 'string') {
+        resolve({ width: 0, height: 0 });
+        return;
+      }
+      try {
+        const img = new Image();
+        img.onload = () => resolve({
+          width: Number(img.naturalWidth || img.width || 0),
+          height: Number(img.naturalHeight || img.height || 0)
+        });
+        img.onerror = () => resolve({ width: 0, height: 0 });
+        img.src = dataUrl;
+      } catch (e) {
+        resolve({ width: 0, height: 0 });
+      }
+    });
+  }
+
+  function serializeMammothNode(node, insideCell) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1) return '';
+
+    const tag = node.tagName.toUpperCase();
+    if (tag === 'IMG') {
+      const src = sanitizeImageDataOrHttps(node.getAttribute('src') || '');
+      if (!src) return '';
+      const cls = node.getAttribute('class') === 'exam-illustration' ? 'exam-illustration' : 'inline-formula';
+      return `<img src="${src}" class="${cls}">`;
+    }
+    if (tag === 'BR') return '\n';
+
+    if (tag === 'TABLE') {
+      // Preserve real data tables as compact single-line <table>...</table> markup
+      const clone = node.cloneNode(true);
+      clone.querySelectorAll('script,style,iframe,svg').forEach(el => el.remove());
+      const rowsHtml = Array.from(clone.querySelectorAll('tr')).map(tr => {
+        const cellsHtml = Array.from(tr.children)
+          .filter(c => c.tagName === 'TD' || c.tagName === 'TH')
+          .map(cell => {
+            const cTag = cell.tagName.toLowerCase();
+            const cs = cell.getAttribute('colspan');
+            const rs = cell.getAttribute('rowspan');
+            const attrs = (cs ? ` colspan="${escapeText(cs)}"` : '') + (rs ? ` rowspan="${escapeText(rs)}"` : '');
+            const innerCell = Array.from(cell.childNodes).map(ch => serializeMammothNode(ch, true)).join('').replace(/\n+/g, ' ').trim();
+            return `<${cTag}${attrs}>${innerCell}</${cTag}>`;
+          }).join('');
+        return `<tr>${cellsHtml}</tr>`;
+      }).join('');
+      return `\n<table class="exam-table-safe"><tbody>${rowsHtml}</tbody></table>\n`;
+    }
+
+    let inner = '';
+    const nextInside = insideCell || tag === 'TD' || tag === 'TH';
+    node.childNodes.forEach(ch => {
+      inner += serializeMammothNode(ch, nextInside);
+    });
+
+    if (tag === 'SUP') return inner.trim() ? `<sup>${inner}</sup>` : inner;
+    if (tag === 'SUB') return inner.trim() ? `<sub>${inner}</sub>` : inner;
+    if (tag === 'U') return `[[U_START]]${inner}[[U_END]]`;
+    if (tag === 'TD' || tag === 'TH') return inner.replace(/\n+/g, ' ').trim() + '\t';
+    if (tag === 'P' || tag === 'LI' || tag === 'DIV' || tag === 'TR' || /^H[1-6]$/.test(tag)) {
+      return insideCell ? (inner + ' ') : (inner + '\n');
+    }
+    return inner;
+  }
+
+  function normalizeUnicodeText(str) {
+    if (!str) return '';
+    let s = String(str);
+    if (typeof s.normalize === 'function') s = s.normalize('NFC');
+    s = s.replace(/\r\n|\r|\u2028|\u2029|\u0085/g, '\n');
+    s = s.replace(/[\u200B-\u200D\uFEFF\u2060]/g, '');
+    s = s.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ' ');
+    s = s
+      .replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB\uFF02]/g, '"')
+      .replace(/[\u2018\u2019\u201A\u201B\uFF07]/g, "'")
+      .replace(/[\uFF0A\u2217\u2731]/g, '*')
+      .replace(/\uFF0E/g, '.')
+      .replace(/\uFF1A/g, ':')
+      .replace(/\uFF08/g, '(')
+      .replace(/\uFF09/g, ')')
+      .replace(/\uFF0C/g, ',')
+      .replace(/[\u2044\u2215\uFF0F]/g, '/')
+      .replace(/[\u2212\u2013\u2014\uFE63\uFF0D]/g, '-');
+    return s;
+  }
+
+  function stripEssayBlocks(rawText) {
+    let removedCount = 0;
+    const essayRegex = /(?:^|\n)[ \t]*(?:(?:PHẦN|Phần|PHAN|Phan)\s+(?:(?:IV|4|[IVX]+)?[\.\):\-\s]+)?TỰ\s*LUẬN\b|(?:IV|4)[\.\):\-\s]+TỰ\s*LUẬN\b|(?:B|II)[\.\):\-]\s*TỰ\s*LUẬN(?=\s*(?:$|[\n\(\[\-:\.]))|TỰ\s*LUẬN(?=\s*(?:$|[\n\(\[\-:\.])))[\s\S]*?(?=(?:\n[ \t]*(?:ANSWER\s+KEYS?|BẢNG\s+ĐÁP\s*ÁN|ĐÁP\s*ÁN\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN)|PHẦN\s*(?:I|II|III|1|2|3)\b))|$)/gi;
+    const cleaned = rawText.replace(essayRegex, (full) => {
+      const firstLine = full.trim().split('\n')[0].trim();
+      if (!/^(?:PHẦN|Phần|PHAN|Phan|IV|4|B|II)\b/i.test(firstLine) && firstLine.length > 60) {
+        return full;
+      }
+      removedCount++;
+      return '\n';
+    });
+    return { text: cleaned, essayRemovedCount: removedCount };
+  }
+
+  function parseBottomAnswerTextBlock(keyText) {
+    const out = { part1: {}, part2: {}, part3: {}, flat: {}, sequential: [] };
+    if (!keyText) return out;
+    let activePart = 0;
+    const lines = keyText.split(/[\n|;\t]+/);
+    lines.forEach(seg => {
+      let cleanSeg = seg.trim();
+      if (!cleanSeg) return;
+
+      const secMatch = cleanSeg.match(/^(?:PHẦN|Phần|PHAN|Phan)\s+(III|3|II|2|I|1)\s*[\.\:\-]?\s*(.*)$/i);
+      if (secMatch) {
+        const pTok = secMatch[1].toUpperCase();
+        activePart = (pTok === 'III' || pTok === '3') ? 3 : ((pTok === 'II' || pTok === '2') ? 2 : 1);
+        cleanSeg = (secMatch[2] || '').trim();
+        if (!cleanSeg) return;
+      }
+
+      const expanded = cleanSeg
+        .replace(/(\S+)\s+(?=(?:C[aâ]u\s*)?\d+\s*(?:[\.\:\)]|\-\s*)\s*\S)/gi, (m, prev) => {
+          if (/^(?:C[aâ]u|\d+[\.\:\)\-]?|[+\-\/])$/i.test(prev)) return m;
+          return `${prev}\n`;
+        })
+        .split('\n');
+
+      expanded.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        const m = line.match(/^(?:C[aâ]u\s*)?(\d{1,3})\s*(?:[\.\:\)\-]\s*|\s+(?=[A-Da-dĐSđs+\-\d]))(.+)$/i);
+        if (!m) return;
+        const qNum = parseInt(m[1], 10);
+        const val = m[2].trim();
+        out.flat[qNum] = val;
+        out.sequential.push({ keyNum: qNum, val });
+
+        if ((activePart === 1 || activePart === 0) && /^[A-D]$/i.test(val)) {
+          out.part1[qNum] = val.toUpperCase();
+        } else if (/^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(val)) {
+          const arr = val.replace(/[^ĐDSFTđdsft]/g, '').toUpperCase().split('').map(c => c === 'Đ' || c === 'D' || c === 'T');
+          out.part2[qNum] = { a: arr[0], b: arr[1], c: arr[2], d: arr[3] };
+        } else {
+          const tfPairs = [...val.matchAll(/([a-d])\s*[\)\.\:\-]?\s*(Đúng|Sai|Đ|S|True|False|T|F)/gi)];
+          if (tfPairs.length >= 2) {
+            const tfObj = {};
+            tfPairs.forEach(pm => {
+              const fl = pm[2].toUpperCase();
+              tfObj[pm[1].toLowerCase()] = (fl === 'Đ' || fl === 'ĐÚNG' || fl === 'T' || fl === 'TRUE');
+            });
+            out.part2[qNum] = tfObj;
+          } else {
+            out.part3[qNum] = val;
+          }
+        }
+      });
+    });
+    return out;
+  }
+
+  function normalizeExamContent(rawInput, options) {
+    const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const opts = options || {};
+    const xmlTableKeys = opts.xmlTableKeys || { part1: {}, part2: {}, part3: {}, flat: {} };
+    const xmlSourcesByQuestion = opts.xmlSourcesByQuestion || {};
+    const ommlFormulaCount = Number(opts.ommlFormulaCount || 0);
+
+    let normalized = normalizeUnicodeText(rawInput);
+    if (!normalized.trim()) {
+      return {
+        normalizedText: '',
+        stats: {
+          totalQuestions: 0, part1Count: 0, part2Count: 0, part3Count: 0,
+          formulaCount: ommlFormulaCount, imageCount: 0, essayRemovedCount: 0,
+          recognizedCount: 0, missingAnswerCount: 0, sources: {}, elapsedMs: 1
+        }
+      };
+    }
+
+    // Protect safe <img> and <table> tokens before regex manipulation
+    const tokens = [];
+    const pushToken = (html) => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return `@@AF_TOK_${idx}@@`;
+    };
+    const restoreTokens = (s) => {
+      return String(s || '').replace(/@@AF_TOK_(\d+)@@/g, (_m, iStr) => {
+        const tok = tokens[Number(iStr)];
+        return tok !== undefined ? tok : '';
+      });
+    };
+
+    // Sanitize whole input HTML elements first while preserving text & line breaks
+    normalized = normalized.replace(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (full, dq, sq) => {
+      const safeSrc = sanitizeImageDataOrHttps(dq || sq || '');
+      if (!safeSrc) return '';
+      const cls = /\bexam-illustration\b/i.test(full) ? 'exam-illustration' : 'inline-formula';
+      return pushToken(`<img src="${safeSrc}" class="${cls}">`);
+    });
+
+    normalized = normalized.replace(/\[IMG:\s*([^\]]+)\]/gi, (_full, rawUrl) => {
+      const safeSrc = sanitizeImageDataOrHttps(rawUrl || '');
+      if (!safeSrc) return '';
+      return pushToken(`[IMG:${safeSrc}]`);
+    });
+
+    normalized = normalized.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tblHtml) => {
+      // Only protect genuine data tables that aren't question wrappers
+      if (/Câu\s*\d+/i.test(tblHtml)) return tblHtml;
+      return pushToken(sanitizeExamHtml(tblHtml));
+    });
+
+    normalized = normalized.replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (_m, inner) => pushToken(`<sup>${sanitizeExamHtml(inner)}</sup>`));
+    normalized = normalized.replace(/<sub\b[^>]*>([\s\S]*?)<\/sub>/gi, (_m, inner) => pushToken(`<sub>${sanitizeExamHtml(inner)}</sub>`));
+
+    // Strip any dangerous tags/attributes in raw pasted text (XSS hardening)
+    normalized = normalized
+      .replace(/<\s*(script|iframe|object|embed|svg|math|style|link|form|input)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:td|th)>/gi, '\t')
+      .replace(/<\/(?:p|div|li|tr|h[1-6])>/gi, '\n')
+      .replace(/<\/?[a-zA-Z][^>]*>/g, '');
+
+    // Strip Tự luận (Essay) sections
+    const { text: withoutEssay, essayRemovedCount } = stripEssayBlocks(normalized);
+    let bodyText = withoutEssay;
+
+    // Extract bottom answer key block
+    const bottomBlockRe = /(?:^|\n)[ \t]*(?:ANSWER\s+KEYS?|BẢNG\s+ĐÁP\s*ÁN(?:\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))?|ĐÁP\s*ÁN(?:\s+(?:CHI\s+TIẾT|THAM\s+KHẢO|PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN)))?)\s*[:\-]?\s*(?:\n|\s+)([\s\S]*)$/i;
+    const mBottom = bodyText.match(bottomBlockRe);
+    let bottomParsed = { part1: {}, part2: {}, part3: {}, flat: {}, sequential: [] };
+    if (mBottom) {
+      bottomParsed = parseBottomAnswerTextBlock(mBottom[1]);
+      bodyText = bodyText.slice(0, mBottom.index).trim();
+    }
+
+    const mergedKeys = {
+      part1: { ...(xmlTableKeys.part1 || {}), ...(bottomParsed.part1 || {}) },
+      part2: { ...(xmlTableKeys.part2 || {}), ...(bottomParsed.part2 || {}) },
+      part3: { ...(xmlTableKeys.part3 || {}), ...(bottomParsed.part3 || {}) },
+      flat: { ...(xmlTableKeys.flat || {}), ...(bottomParsed.flat || {}) },
+      sequential: bottomParsed.sequential || []
+    };
+
+    // Parse blocks and preserve original section context
+    const rawLines = bodyText.split('\n');
+    const blocks = [];
+    let curBlock = null;
+    let hintPart = 0;
+
+    rawLines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if (/^(?:PHẦN|Phần)\s+(?:I|1)\b/i.test(trimmed)) { hintPart = 1; return; }
+      if (/^(?:PHẦN|Phần)\s+(?:II|2)\b/i.test(trimmed)) { hintPart = 2; return; }
+      if (/^(?:PHẦN|Phần)\s+(?:III|3)\b/i.test(trimmed)) { hintPart = 3; return; }
+
+      let qm = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?\s*(.*)$/i);
+      if (!qm) {
+        const nm = trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s*(.+)$/);
+        if (nm) {
+          const cand = parseInt(nm[1], 10);
+          if (!curBlock || cand === curBlock.origNum + 1 || cand === 1) qm = nm;
+        }
+      }
+      if (qm) {
+        if (curBlock) blocks.push(curBlock);
+        curBlock = {
+          origNum: parseInt(qm[1], 10),
+          hintPart,
+          lines: [qm[2] || '']
+        };
+      } else if (curBlock) {
+        curBlock.lines.push(line);
+      }
+    });
+    if (curBlock) blocks.push(curBlock);
+
+    if (blocks.length === 0 && bodyText.trim()) {
+      blocks.push({ origNum: 1, hintPart: 0, lines: bodyText.split('\n') });
+    }
+
+    const proseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
+    const questions = [];
+
+    blocks.forEach((blk, bIdx) => {
+      const stemLines = [];
+      let mcqOptions = [];
+      let tfStatements = [];
+      let explicitKey = '';
+      let inlineShort = '';
+      let target = 'stem';
+      let inSol = false;
+
+      blk.lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (/^(?:L[ờo]i\s*gi[ảa]i|H[ưu][ớo]ng\s*d[ẫa]n\s*gi[ảa]i|Gi[ảa]i\s*th[ií]ch|HDG)\s*[:\.]/i.test(line)) {
+          inSol = true;
+          return;
+        }
+        const ansMatch = line.match(/^(?:Đ[aá]p\s*[aá]n(?:\s*đ[uú]ng)?|Đ[aá]p\s*s[oố]|Ch[oọ]n|Key)\s*[:\.\-]\s*(.+)$/i);
+        if (ansMatch) {
+          const v = ansMatch[1].trim();
+          if (mcqOptions.length >= 2 && /^[A-D]\b/i.test(v)) explicitKey = v.charAt(0).toUpperCase();
+          else if (mcqOptions.length === 0 && tfStatements.length === 0) inlineShort = v;
+          inSol = true;
+          return;
+        }
+        if (inSol) return;
+
+        // Inline MCQ split (Tab or 2+ spaces)
+        const inlineMcq = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+        const validMcqPos = [];
+        inlineMcq.forEach(m => {
+          const ws = m[1] || '';
+          const marker = m[2] || '';
+          const pos = m.index + ws.length;
+          const before = line.slice(0, pos);
+          if (marker.includes('*') || pos === 0 || ws.length >= 2 || ws.includes('\t') || !proseGuardRe.test(before)) {
+            validMcqPos.push(pos);
+          }
+        });
+        if (validMcqPos.length >= 2) {
+          const firstChar = line.slice(validMcqPos[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
+          if (firstChar === 'A' || firstChar === 'C' || mcqOptions.length > 0) {
+            const prefix = line.slice(0, validMcqPos[0]).trim();
+            if (prefix && target === 'stem') stemLines.push(prefix);
+            for (let k = 0; k < validMcqPos.length; k++) {
+              const partStr = line.slice(validMcqPos[k], k + 1 < validMcqPos.length ? validMcqPos[k + 1] : line.length).trim();
+              const mo = partStr.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)]\s*(.*)$/);
+              if (mo) {
+                mcqOptions.push({
+                  label: (mo[2] || mo[3] || mo[5] || 'A').toUpperCase(),
+                  isCorrect: Boolean(mo[1] || mo[4]),
+                  text: (mo[6] || '').trim()
+                });
+                target = 'mcq';
+              }
+            }
+            return;
+          }
+        }
+
+        const singleMcq = line.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
+        if (singleMcq) {
+          mcqOptions.push({
+            label: (singleMcq[2] || singleMcq[3] || singleMcq[5] || 'A').toUpperCase(),
+            isCorrect: Boolean(singleMcq[1] || singleMcq[4]),
+            text: (singleMcq[6] || '').trim()
+          });
+          target = 'mcq';
+          return;
+        }
+
+        if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
+          const inlineTf = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
+          if (inlineTf && inlineTf.length >= 2) {
+            const parts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
+            parts.forEach(p => {
+              const pTrim = p.trim();
+              const mt = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+              if (mt) {
+                tfStatements.push({
+                  label: (mt[2] || mt[3] || mt[5] || 'a').toLowerCase(),
+                  isTrue: Boolean(mt[1] || mt[4]),
+                  text: (mt[6] || '').trim()
+                });
+                target = 'tf';
+              } else if (pTrim && target === 'stem') {
+                stemLines.push(pTrim);
+              }
+            });
+            return;
+          }
+        }
+
+        const singleTf = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+        if (singleTf) {
+          tfStatements.push({
+            label: (singleTf[2] || singleTf[3] || singleTf[5] || 'a').toLowerCase(),
+            isTrue: Boolean(singleTf[1] || singleTf[4]),
+            text: (singleTf[6] || '').trim()
+          });
+          target = 'tf';
+          return;
+        }
+
+        if (target === 'mcq' && mcqOptions.length > 0) {
+          mcqOptions[mcqOptions.length - 1].text += ' ' + line;
+        } else if (target === 'tf' && tfStatements.length > 0) {
+          tfStatements[tfStatements.length - 1].text += ' ' + line;
+        } else {
+          stemLines.push(line);
+        }
+      });
+
+      const stemText = restoreTokens(stemLines.join('\n').trim());
+      if (mcqOptions.length >= 2) {
+        mcqOptions.forEach(o => { o.text = restoreTokens(o.text).trim(); });
+        let source = xmlSourcesByQuestion[`1:${blk.origNum}:${bIdx}`] || '';
+        if (mcqOptions.some(o => o.isCorrect)) {
+          if (!source) source = 'star';
+        } else if (explicitKey) {
+          mcqOptions.forEach(o => { o.isCorrect = o.label === explicitKey; });
+          source = 'star';
+        } else {
+          const tableKey = mergedKeys.part1[blk.origNum] || (/^[A-D]$/i.test(mergedKeys.flat[blk.origNum] || '') ? String(mergedKeys.flat[blk.origNum]).toUpperCase() : '');
+          if (tableKey) {
+            mcqOptions.forEach(o => { o.isCorrect = o.label === tableKey; });
+            source = 'tableKey';
+          }
+        }
+        questions.push({
+          part: 1,
+          origNum: blk.origNum,
+          stem: stemText,
+          options: mcqOptions,
+          source
+        });
+      } else if (tfStatements.length >= 2) {
+        const defLabels = ['a', 'b', 'c', 'd'];
+        const seen = new Set();
+        tfStatements.forEach((st, i) => {
+          st.text = restoreTokens(st.text).trim();
+          if (seen.has(st.label)) st.label = defLabels[i] || String(i + 1);
+          seen.add(st.label);
+        });
+        let source = xmlSourcesByQuestion[`2:${blk.origNum}:${bIdx}`] || '';
+        if (tfStatements.some(st => st.isTrue)) {
+          if (!source) source = 'star';
+        } else {
+          const tfMap = mergedKeys.part2[blk.origNum];
+          if (tfMap && typeof tfMap === 'object') {
+            tfStatements.forEach(st => {
+              if (typeof tfMap[st.label] === 'boolean') st.isTrue = tfMap[st.label];
+            });
+            source = 'tableKey';
+          }
+        }
+        questions.push({
+          part: 2,
+          origNum: blk.origNum,
+          stem: stemText,
+          statements: tfStatements,
+          source
+        });
+      } else if (stemText) {
+        const shortAns = restoreTokens(inlineShort).trim();
+        questions.push({
+          part: 3,
+          origNum: blk.origNum,
+          stem: stemText,
+          shortAnswer: shortAns,
+          source: shortAns ? 'star' : ''
+        });
+      }
+    });
+
+    // Map remaining Part 3 short answers from bottom/table keys
+    const part3Questions = questions.filter(q => q.part === 3);
+    const p3Nums = new Set(part3Questions.map(q => q.origNum));
+    const isShortVal = (v) => {
+      const s = String(v || '').trim();
+      return s !== '' && !/^[A-D]$/i.test(s) && !/^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(s);
+    };
+    const p3SeqKeys = mergedKeys.sequential.filter(k => isShortVal(k.val));
+
+    part3Questions.forEach((q, idxInP3) => {
+      if (q.shortAnswer) return;
+      const fromPart3Map = mergedKeys.part3[q.origNum];
+      if (fromPart3Map && isShortVal(fromPart3Map)) {
+        q.shortAnswer = String(fromPart3Map).trim();
+        q.source = 'tableKey';
+        return;
+      }
+      const relIdx = idxInP3 + 1;
+      if (mergedKeys.part3[relIdx] && !p3Nums.has(1) && isShortVal(mergedKeys.part3[relIdx])) {
+        q.shortAnswer = String(mergedKeys.part3[relIdx]).trim();
+        q.source = 'tableKey';
+        return;
+      }
+      if (p3SeqKeys[idxInP3] && isShortVal(p3SeqKeys[idxInP3].val)) {
+        q.shortAnswer = String(p3SeqKeys[idxInP3].val).trim();
+        q.source = 'tableKey';
+      }
+    });
+
+    // Build normalized 3-part Azota output text
+    const p1List = questions.filter(q => q.part === 1);
+    const p2List = questions.filter(q => q.part === 2);
+    const p3List = questions.filter(q => q.part === 3);
+
+    const outLines = [];
+    let seqNum = 1;
+
+    if (p1List.length > 0) {
+      outLines.push('PHẦN I. Trắc nghiệm nhiều lựa chọn');
+      p1List.forEach(q => {
+        outLines.push(`Câu ${seqNum++}. ${q.stem}`);
+        q.options.forEach(o => {
+          outLines.push(`${o.isCorrect ? '*' : ''}${o.label}. ${o.text}`);
+        });
+        outLines.push('');
+      });
+    }
+
+    if (p2List.length > 0) {
+      outLines.push('PHẦN II. Trắc nghiệm Đúng/Sai');
+      p2List.forEach(q => {
+        outLines.push(`Câu ${seqNum++}. ${q.stem}`);
+        q.statements.forEach(st => {
+          outLines.push(`${st.isTrue ? '*' : ''}${st.label}) ${st.text}`);
+        });
+        outLines.push('');
+      });
+    }
+
+    const answerKeysOut = [];
+    if (p3List.length > 0) {
+      outLines.push('PHẦN III. Trắc nghiệm trả lời ngắn');
+      p3List.forEach(q => {
+        const currentQNum = seqNum++;
+        outLines.push(`Câu ${currentQNum}. ${q.stem}`);
+        outLines.push('');
+        if (q.shortAnswer) {
+          answerKeysOut.push(`${currentQNum}. ${q.shortAnswer}`);
+        }
+      });
+    }
+
+    if (answerKeysOut.length > 0) {
+      outLines.push('ANSWER KEYS');
+      answerKeysOut.forEach(k => outLines.push(k));
+    }
+
+    const normalizedText = outLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+    // Compute accurate statistics
+    const sources = {};
+    let recognizedCount = 0;
+    let missingAnswerCount = 0;
+    questions.forEach(q => {
+      if (q.source) {
+        recognizedCount++;
+        sources[q.source] = (sources[q.source] || 0) + 1;
+      } else {
+        missingAnswerCount++;
+      }
+    });
+
+    const latexMatches = normalizedText.match(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g) || [];
+    const imgMatches = normalizedText.match(/<img\b[^>]*>|\[IMG:[^\]]+\]/gi) || [];
+    const formulaCount = Math.max(ommlFormulaCount, latexMatches.length);
+    const endMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+    return {
+      fileName: opts.fileName || '',
+      normalizedText,
+      stats: {
+        totalQuestions: questions.length,
+        part1Count: p1List.length,
+        part2Count: p2List.length,
+        part3Count: p3List.length,
+        formulaCount,
+        imageCount: imgMatches.length,
+        essayRemovedCount,
+        recognizedCount,
+        missingAnswerCount,
+        sources,
+        elapsedMs: Math.max(1, endMs - startMs)
+      }
+    };
+  }
+
+  // =========================================================================
+  // 8. JSZIP + MAMMOTH PIPELINE FOR .DOCX FILES
+  // =========================================================================
+  async function processDocxArrayBuffer(arrayBuffer, options) {
+    const opts = options || {};
+    const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+    if (!window.mammoth) {
+      throw new Error('Thư viện đọc Word (.docx) chưa sẵn sàng.');
+    }
+
+    let workingBuffer = arrayBuffer;
+    let xmlTableKeys = { part1: {}, part2: {}, part3: {}, flat: {} };
+    let xmlSourcesByQuestion = {};
+    let ommlFormulaCount = 0;
+
+    if (window.JSZip) {
+      try {
+        const zip = await window.JSZip.loadAsync(arrayBuffer);
+        const docFile = zip.file('word/document.xml');
+        if (docFile) {
+          const docXmlStr = await docFile.async('string');
+          const stylesFile = zip.file('word/styles.xml');
+          const stylesXmlStr = stylesFile ? await stylesFile.async('string') : '';
+          const numFile = zip.file('word/numbering.xml');
+          const numXmlStr = numFile ? await numFile.async('string') : '';
+
+          const xmlDoc = new DOMParser().parseFromString(docXmlStr, 'application/xml');
+          const parseErr = xmlDoc.getElementsByTagName('parsererror');
+          if (!parseErr || parseErr.length === 0) {
+            const stylesMap = parseStylesMap(stylesXmlStr);
+            materializeWordNumbering(xmlDoc, numXmlStr);
+            ommlFormulaCount = convertOmmlInDocument(xmlDoc);
+            xmlTableKeys = preprocessXmlTables(xmlDoc);
+            const detected = detectAndMarkXmlAnswers(xmlDoc, stylesMap);
+            xmlSourcesByQuestion = detected.sourcesByQuestion || {};
+
+            const serializedXml = new XMLSerializer().serializeToString(xmlDoc);
+            zip.file('word/document.xml', serializedXml);
+            workingBuffer = await zip.generateAsync({ type: 'arraybuffer' });
+          }
+        }
+      } catch (zipErr) {
+        workingBuffer = arrayBuffer;
+      }
+    }
+
+    const htmlRes = await window.mammoth.convertToHtml(
+      { arrayBuffer: workingBuffer },
+      { styleMap: ['u => u'] }
+    );
+    const rawHtml = (htmlRes && htmlRes.value) || '';
+    let serializedText = '';
+
+    if (rawHtml.trim()) {
+      const sanitizedHtml = sanitizeExamHtml(rawHtml);
+      const doc = new DOMParser().parseFromString(sanitizedHtml, 'text/html');
+
+      const imgs = Array.from(doc.querySelectorAll('img'));
+      for (const imgEl of imgs) {
+        const src = sanitizeImageDataOrHttps(imgEl.getAttribute('src') || '');
+        if (!src) {
+          imgEl.remove();
+          continue;
+        }
+        const dims = await getImageDimensions(src);
+        const isIllustration = dims.height > 90 || dims.width > 280;
+        const isSmallFormula = !isIllustration || (dims.width > 0 && dims.width < 400 && dims.height > 0 && dims.height < 400);
+        let finalSrc = src;
+        if (typeof window.smartOptimizeExamImage === 'function') {
+          try {
+            finalSrc = await window.smartOptimizeExamImage(src, {
+              isFormula: isSmallFormula,
+              maxWidth: 1280,
+              quality: 0.85
+            });
+          } catch (e) { }
+        }
+        imgEl.setAttribute('src', finalSrc);
+        imgEl.setAttribute('class', isIllustration ? 'exam-illustration' : 'inline-formula');
+      }
+
+      serializedText = doc.body ? serializeMammothNode(doc.body, false) : '';
+      serializedText = serializedText
+        .replace(/(^|\n[ \t]*|\t| {2,})\[\[U_START\]\]\s*\*?([A-Da-d])\s*\[\[U_END\]\]\s*([\.\)])/g, '$1*$2$3')
+        .replace(/(^|\n[ \t]*|\t| {2,})\[\[U_START\]\]\s*\*?([A-Da-d][\.\)])/g, '$1*$2')
+        .replace(/\[\[U_START\]\]|\[\[U_END\]\]/g, '')
+        .replace(/\*{2,}([A-Da-d][\.\)])/g, '*$1')
+        .replace(/\t+/g, '   ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    if (!serializedText) {
+      const rawRes = await window.mammoth.extractRawText({ arrayBuffer: workingBuffer });
+      serializedText = (rawRes && rawRes.value ? rawRes.value : '').trim();
+    }
+
+    const res = normalizeExamContent(serializedText, {
+      fileName: opts.fileName || '',
+      xmlTableKeys,
+      xmlSourcesByQuestion,
+      ommlFormulaCount
+    });
+    const endMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    res.stats.elapsedMs = Math.max(1, endMs - startMs);
+    lastFormatterResult = res;
+    return res;
+  }
+
+  function formatRawText(rawText, options) {
+    const res = normalizeExamContent(rawText, options || {});
+    lastFormatterResult = res;
+    return res;
+  }
+
+  function formatFromTextarea(showModal) {
+    const ta = document.getElementById('azota-textarea');
+    if (!ta) return null;
+    const raw = ta.value || '';
+    if (!raw.trim()) {
+      if (typeof window.showCuteToast === 'function') {
+        window.showCuteToast('⚠️ Khung soạn thảo đang trống, hãy dán nội dung đề hoặc tải file lên nhé!', '📝', 'warning');
+      }
+      return null;
+    }
+    const res = formatRawText(raw, { fileName: 'Văn bản thô đã dán' });
+    if (res.normalizedText) {
+      ta.value = res.normalizedText;
+    }
+    if (typeof window.parseAndPreviewAzota === 'function') {
+      window.parseAndPreviewAzota();
+    }
+    const previewEl = document.getElementById('parser-live-preview');
+    triggerKatexOnElement(previewEl);
+
+    if (showModal !== false) {
+      openSummaryModal(res);
+    }
+    return res;
+  }
+
+  function downloadNormalizedTxt(customTitle) {
+    const ta = document.getElementById('azota-textarea');
+    const titleInp = document.getElementById('cfg-title');
+    const content = (lastFormatterResult && lastFormatterResult.normalizedText) || (ta ? ta.value : '');
+    if (!content || !content.trim()) {
+      if (typeof window.showCuteToast === 'function') {
+        window.showCuteToast('⚠️ Chưa có nội dung đề thi để tải xuống!', '📄', 'warning');
+      }
+      return;
+    }
+    const baseName = String(customTitle || (titleInp && titleInp.value) || (lastFormatterResult && lastFormatterResult.fileName) || 'De_Thi_Da_Chuan_Hoa')
+      .replace(/\.[^/.]+$/, '')
+      .trim() || 'De_Thi_Da_Chuan_Hoa';
+    const fileName = `${baseName}_ChuanHoa.txt`;
+
+    if (typeof window.downloadTextFile === 'function') {
+      window.downloadTextFile(fileName, content);
+    } else {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    if (typeof window.showCuteToast === 'function') {
+      window.showCuteToast(`📥 Đã tải bản đề đã chuẩn hóa "${fileName}"!`, '✅', 'success');
+    }
+  }
+
+  window.ExamAutoFormatter = {
+    processDocxArrayBuffer,
+    formatRawText,
+    formatFromTextarea,
+    downloadNormalizedTxt,
+    openSummaryModal,
+    closeSummaryModal,
+    sanitizeExamHtml,
+    getLastResult: function () { return lastFormatterResult; }
+  };
+})();

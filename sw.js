@@ -3,59 +3,58 @@
 // - Automatic purge of old CACHE_VERSION buckets during activate + clients.claim().
 // - Cache-First for external CDN libraries (KaTeX, Mammoth, SheetJS, PDF.js, Chart.js, DOMPurify, Tailwind, Lucide, Fonts).
 
-const CACHE_VERSION = 'v2026-11-28-02';
+const CACHE_VERSION = 'v2026-11-29-01';
 const APP_CACHE = `anninh-edutech-app-${CACHE_VERSION}`;
 const CDN_CACHE = `anninh-edutech-cdn-${CACHE_VERSION}`;
 const KEEP_CACHES = new Set([APP_CACHE, CDN_CACHE]);
 
 const APP_SHELL_URLS = [
-  '/',
-  '/index.html',
-  '/js/auto-formatter.js',
-  '/js/exam-config-editor.js',
-  '/manifest.json',
-  '/logo.png',
-  '/icon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png'
+  './',
+  './index.html',
+  './auto-formatter.js',
+  './exam-config-editor.js',
+  './manifest.json',
+  './logo.png',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './screenshot-wide.png',
+  './screenshot-narrow.png'
 ];
 
 const AVATAR_PRECACHE_URLS = [
-  '/assets/avatars/abraham-lincoln.jpg',
-  '/assets/avatars/alan-turing.jpg',
-  '/assets/avatars/albert-einstein.jpg',
-  '/assets/avatars/aristotle.jpg',
-  '/assets/avatars/bill-gates.jpg',
-  '/assets/avatars/charles-darwin.jpg',
-  '/assets/avatars/chu-van-an.jpg',
-  '/assets/avatars/dang-thuy-tram.jpg',
-  '/assets/avatars/galileo-galilei.jpg',
-  '/assets/avatars/henry-ford.jpg',
-  '/assets/avatars/ho-chi-minh.jpg',
-  '/assets/avatars/isaac-newton.jpg',
-  '/assets/avatars/le-quy-don.jpg',
-  '/assets/avatars/leonardo-da-vinci.jpg',
-  '/assets/avatars/mahatma-gandhi.jpg',
-  '/assets/avatars/marie-curie.jpg',
-  '/assets/avatars/martin-luther-king-jr.jpg',
-  '/assets/avatars/nelson-mandela.jpg',
-  '/assets/avatars/ngo-bao-chau.jpg',
-  '/assets/avatars/nguyen-trai.jpg',
-  '/assets/avatars/nikola-tesla.jpg',
-  '/assets/avatars/richard-feynman.jpg',
-  '/assets/avatars/stephen-hawking.jpg',
-  '/assets/avatars/steve-jobs.jpg',
-  '/assets/avatars/thomas-edison.jpg',
-  '/assets/avatars/ton-that-tung.jpg',
-  '/assets/avatars/tran-dai-nghia.jpg',
-  '/assets/avatars/tran-hung-dao.jpg',
-  '/assets/avatars/vo-nguyen-giap.jpg',
-  '/assets/avatars/walt-disney.jpg',
-  '/assets/avatars/warren-buffett.jpg'
+  './avatar-abraham-lincoln.jpg',
+  './avatar-alan-turing.jpg',
+  './avatar-albert-einstein.jpg',
+  './avatar-aristotle.jpg',
+  './avatar-bill-gates.jpg',
+  './avatar-charles-darwin.jpg',
+  './avatar-chu-van-an.jpg',
+  './avatar-dang-thuy-tram.jpg',
+  './avatar-galileo-galilei.jpg',
+  './avatar-henry-ford.jpg',
+  './avatar-ho-chi-minh.jpg',
+  './avatar-isaac-newton.jpg',
+  './avatar-le-quy-don.jpg',
+  './avatar-leonardo-da-vinci.jpg',
+  './avatar-mahatma-gandhi.jpg',
+  './avatar-marie-curie.jpg',
+  './avatar-martin-luther-king-jr.jpg',
+  './avatar-nelson-mandela.jpg',
+  './avatar-ngo-bao-chau.jpg',
+  './avatar-nguyen-trai.jpg',
+  './avatar-nikola-tesla.jpg',
+  './avatar-richard-feynman.jpg',
+  './avatar-stephen-hawking.jpg',
+  './avatar-steve-jobs.jpg',
+  './avatar-thomas-edison.jpg',
+  './avatar-ton-that-tung.jpg',
+  './avatar-tran-dai-nghia.jpg',
+  './avatar-tran-hung-dao.jpg',
+  './avatar-vo-nguyen-giap.jpg',
+  './avatar-walt-disney.jpg',
+  './avatar-warren-buffett.jpg'
 ];
 
 const CDN_PRECACHE_URLS = [
@@ -249,9 +248,9 @@ async function networkFirstApp(request) {
     const networkRes = await fetchTarget;
     if (isValidAppAssetResponse(urlObj.pathname, networkRes)) {
       await appCache.put(request, networkRes.clone());
-      if (request.mode === 'navigate' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html')) {
-        await appCache.put('/', networkRes.clone());
-        await appCache.put('/index.html', networkRes.clone());
+      if (request.mode === 'navigate' && (urlObj.pathname === '/' || urlObj.pathname.endsWith('/index.html'))) {
+        await appCache.put('./', networkRes.clone());
+        await appCache.put('./index.html', networkRes.clone());
       }
     }
     return networkRes;
@@ -263,8 +262,8 @@ async function networkFirstApp(request) {
 
     if (request.mode === 'navigate') {
       const shell =
-        (await appCache.match('/index.html')) ||
-        (await appCache.match('/'));
+        (await appCache.match('./index.html')) ||
+        (await appCache.match('./'));
       if (shell) return shell;
     }
     throw err;
@@ -298,7 +297,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (urlObj.origin === self.location.origin) {
-    if (/^\/assets\/avatars\//i.test(urlObj.pathname)) {
+    if (/(?:^|\/)avatar-[a-z0-9-]+\.jpe?g$/i.test(urlObj.pathname)) {
       event.respondWith(cacheFirstLocalAvatar(request));
       return;
     }

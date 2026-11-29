@@ -1,0 +1,197 @@
+================================================================================
+MINH CHỨNG BẢN QUYỀN HÌNH ẢNH CHÂN DUNG (MOTIVATION ALERT AVATARS)
+Dự án: Hệ thống Ôn thi Trực tuyến - THPT An Ninh (AN NINH EDUTECH)
+Mục đích: Phục vụ Cuộc thi KHKT 2026-2027 (Phi thương mại, Giáo dục, 100% Offline)
+Thông số kỹ thuật: Cắt vuông tập trung khuôn mặt 120x120px (.jpg), < 10 KB/ảnh
+Nguồn lưu trữ: Wikimedia Commons (Public Domain & Creative Commons hợp lệ)
+================================================================================
+
+--- NHÀ KHOA HỌC VĨ ĐẠI ---
+- Albert Einstein
+  Tệp cục bộ : avatar-albert-einstein.jpg (120x120px, 4368 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg
+  Tác giả    : Oren Jack Turner
+  Giấy phép  : Public domain
+
+- Marie Curie
+  Tệp cục bộ : avatar-marie-curie.jpg (120x120px, 3372 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg
+  Tác giả    : Henri Manuel
+  Giấy phép  : Public domain
+
+- Isaac Newton
+  Tệp cục bộ : avatar-isaac-newton.jpg (120x120px, 2918 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Portrait_of_Sir_Isaac_Newton%2C_1689_(brightened).jpg
+  Tác giả    : Godfrey Kneller
+  Giấy phép  : Public domain
+
+- Nikola Tesla
+  Tệp cục bộ : avatar-nikola-tesla.jpg (120x120px, 3510 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg
+  Tác giả    : Napoleon Sarony
+  Giấy phép  : Public domain
+
+- Thomas Edison
+  Tệp cục bộ : avatar-thomas-edison.jpg (120x120px, 4082 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Thomas_Edison2.jpg
+  Tác giả    : Louis Bachrach, Bachrach Studios , restored by Michel Vuijlsteke
+  Giấy phép  : Public domain
+
+- Charles Darwin
+  Tệp cục bộ : avatar-charles-darwin.jpg (120x120px, 4325 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Charles_Darwin_seated_crop.jpg
+  Tác giả    : Charles_Darwin_seated.jpg : Henry Maull (1829–1914) and John Fox (1832–1907) (Maull &amp; Fox) [ 3 ] derivative work: Bea o
+  Giấy phép  : Public domain
+
+- Galileo Galilei
+  Tệp cục bộ : avatar-galileo-galilei.jpg (120x120px, 3253 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei%2C_1636.jpg
+  Tác giả    : Justus Sustermans
+  Giấy phép  : Public domain
+
+- Richard Feynman
+  Tệp cục bộ : avatar-richard-feynman.jpg (120x120px, 5204 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Richard_Feynman_1959.png
+  Tác giả    : Unknown author Unknown author
+  Giấy phép  : Public domain
+
+- Stephen Hawking
+  Tệp cục bộ : avatar-stephen-hawking.jpg (120x120px, 5556 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Stephen_Hawking.StarChild.jpg
+  Tác giả    : NASA
+  Giấy phép  : Public domain
+
+- Alan Turing
+  Tệp cục bộ : avatar-alan-turing.jpg (120x120px, 3704 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Alan_turing_header.jpg
+  Tác giả    : Elliott &amp; Fry
+  Giấy phép  : Public domain
+
+- GS. Ngô Bảo Châu
+  Tệp cục bộ : avatar-ngo-bao-chau.jpg (120x120px, 4209 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Ng%C3%B4_B%E1%BA%A3o_Ch%C3%A2u.JPG
+  Tác giả    : Nguyentrongphu
+  Giấy phép  : CC BY-SA 4.0
+
+- GS. Trần Đại Nghĩa
+  Tệp cục bộ : avatar-tran-dai-nghia.jpg (120x120px, 4603 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_Tr%E1%BA%A7n_%C4%90%E1%BA%A1i_Ngh%C4%A9a.jpg
+  Tác giả    : Bùi Thụy Đào Nguyên
+  Giấy phép  : CC BY-SA 3.0
+
+- GS. Tôn Thất Tùng
+  Tệp cục bộ : avatar-ton-that-tung.jpg (120x120px, 4453 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Professor_T%C3%B4n_Th%E1%BA%A5t_T%C3%B9ng_(1947).jpg
+  Tác giả    : Unknown photographer
+  Giấy phép  : Public domain
+
+--- ANH HÙNG & DANH NHÂN VIỆT NAM ---
+- Chủ tịch Hồ Chí Minh
+  Tệp cục bộ : avatar-ho-chi-minh.jpg (120x120px, 3709 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_-_1946_Portrait_(cropped).jpg
+  Tác giả    : Unknown author Unknown author
+  Giấy phép  : Public domain
+
+- Đại tướng Võ Nguyên Giáp
+  Tệp cục bộ : avatar-vo-nguyen-giap.jpg (120x120px, 4107 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Mr._Vo_Nguyen_Giap_(cropped).jpg
+  Tác giả    : Unknown author Unknown author
+  Giấy phép  : Public domain
+
+- Trần Hưng Đạo
+  Tệp cục bộ : avatar-tran-hung-dao.jpg (120x120px, 7680 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_%C4%91%E1%BB%93ng_Tr%E1%BA%A7n_H%C6%B0ng_%C4%90%E1%BA%A1o_t%E1%BA%A1i_%C4%91%E1%BB%81n_Ki%E1%BA%BFp_B%E1%BA%A1c.jpg
+  Tác giả    : Khangoii
+  Giấy phép  : CC BY-SA 4.0
+
+- Nguyễn Trãi
+  Tệp cục bộ : avatar-nguyen-trai.jpg (120x120px, 5892 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Nguyen_Trai.jpg
+  Tác giả    : Unknown author Unknown author
+  Giấy phép  : Public domain
+
+- Lê Quý Đôn
+  Tệp cục bộ : avatar-le-quy-don.jpg (120x120px, 4536 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Statue_of_Le_Quy_Don_cropped.png
+  Tác giả    : Amore Mio
+  Giấy phép  : CC BY-SA 3.0
+
+- Chu Văn An
+  Tệp cục bộ : avatar-chu-van-an.jpg (120x120px, 5158 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Chu_Van_An.jpg
+  Tác giả    : Unknown author Unknown author
+  Giấy phép  : Public domain
+
+- Bác sĩ Đặng Thùy Trâm
+  Tệp cục bộ : avatar-dang-thuy-tram.jpg (120x120px, 5294 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:%C4%90%E1%BA%B7ng_Th%C3%B9y_Tr%C3%A2m_Statue,_CVA_High_School.jpg
+  Tác giả    : AxitTDTbenzoic
+  Giấy phép  : CC BY-SA 4.0
+
+--- ANH HÙNG & NHÀ TƯ TƯỞNG THẾ GIỚI ---
+- Nelson Mandela
+  Tệp cục bộ : avatar-nelson-mandela.jpg (120x120px, 4134 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Nelson_Mandela_1994.jpg
+  Tác giả    : Kingkongphoto &amp; www.celebrity-photos.com from Laurel
+  Giấy phép  : CC BY-SA 2.0
+
+- Abraham Lincoln
+  Tệp cục bộ : avatar-abraham-lincoln.jpg (120x120px, 3734 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg
+  Tác giả    : Alexander Gardner
+  Giấy phép  : Public domain
+
+- Mahatma Gandhi
+  Tệp cục bộ : avatar-mahatma-gandhi.jpg (120x120px, 3925 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi%2C_studio%2C_1931.jpg
+  Tác giả    : Elliott &amp; Fry
+  Giấy phép  : Public domain
+
+- Martin Luther King Jr.
+  Tệp cục bộ : avatar-martin-luther-king-jr.jpg (120x120px, 3826 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Martin_Luther_King%2C_Jr._and_Lyndon_Johnson_(cropped).jpg
+  Tác giả    : Yoichi Okamoto
+  Giấy phép  : Public domain
+
+- Leonardo da Vinci
+  Tệp cục bộ : avatar-leonardo-da-vinci.jpg (120x120px, 4901 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Francesco_Melzi_-_Portrait_of_Leonardo_(colour_correction).png
+  Tác giả    : Attributed to Francesco Melzi
+  Giấy phép  : Public domain
+
+- Aristotle
+  Tệp cục bộ : avatar-aristotle.jpg (120x120px, 4033 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg
+  Tác giả    : After Lysippos
+  Giấy phép  : Public domain
+
+--- DOANH NHÂN & NHÀ TIÊN PHONG ---
+- Steve Jobs
+  Tệp cục bộ : avatar-steve-jobs.jpg (120x120px, 3990 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Steve_Jobs_Headshot_2010_(cropped_6).jpg
+  Tác giả    : Matthew Yohe
+  Giấy phép  : CC BY-SA 3.0
+
+- Bill Gates
+  Tệp cục bộ : avatar-bill-gates.jpg (120x120px, 4272 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Bill_Gates_at_the_European_Commission_-_P067383-987995_(cropped)_5.jpg
+  Tác giả    : Bogdan Hoyaux / European Union
+  Giấy phép  : CC BY 4.0
+
+- Henry Ford
+  Tệp cục bộ : avatar-henry-ford.jpg (120x120px, 3905 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Henry_ford_1919.jpg
+  Tác giả    : Fred Hartsook
+  Giấy phép  : Public domain
+
+- Walt Disney
+  Tệp cục bộ : avatar-walt-disney.jpg (120x120px, 4481 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Walt_Disney_1946_(cropped2).JPG
+  Tác giả    : Boy Scouts of America
+  Giấy phép  : Public domain
+
+- Warren Buffett
+  Tệp cục bộ : avatar-warren-buffett.jpg (120x120px, 3846 bytes)
+  Nguồn gốc  : https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg
+  Tác giả    : USA International Trade Administration
+  Giấy phép  : Public domain

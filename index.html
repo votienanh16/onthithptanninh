@@ -30,13 +30,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EduTech" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=6" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=6" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/icons/apple-touch-icon.png?v=6" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=6" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=6" />
-  <link rel="shortcut icon" type="image/png" href="/icons/icon-192.png?v=6" />
-  <link rel="manifest" href="/manifest.json?v=6" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="shortcut icon" type="image/png" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
   <title>AN NINH EDUTECH - Hệ thống Ôn luyện &amp; Khảo sát Trực tuyến THPT An Ninh</title>
   <meta name="description"
     content="AN NINH EDUTECH - Hệ thống Ôn luyện &amp; Khảo sát Trực tuyến THPT An Ninh (Tây Ninh). Chuẩn cấu trúc 3 phần Bộ GD&amp;ĐT, hỗ trợ công thức Toán Lý Hóa KaTeX và chấm điểm tự động 100%." />
@@ -5713,7 +5713,7 @@ ANSWER KEYS
       <div class="flex items-start gap-3">
         <div id="motivation-avatar-wrap" data-category="science"
           class="motivation-icon-badge shrink-0 select-none flex items-center justify-center">
-          <img id="motivation-alert-avatar" src="assets/avatars/albert-einstein.jpg" alt="Albert Einstein" width="48"
+          <img id="motivation-alert-avatar" src="avatar-albert-einstein.jpg" alt="Albert Einstein" width="48"
             height="48" decoding="async" class="motivation-avatar motivation-avatar-img"
             onerror="handleMotivationAvatarError(this)" />
           <span id="motivation-alert-initials" class="motivation-avatar-initials hidden" aria-hidden="true">AE</span>
@@ -6720,7 +6720,7 @@ ANSWER KEYS
       }
 
       const bindWorkerTracking = () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        navigator.serviceWorker.register('sw.js', { scope: './' })
           .then(reg => {
             syncSwStateAttribute(reg);
             const trackWorker = (sw) => {
@@ -6990,7 +6990,7 @@ ANSWER KEYS
         author: 'Albert Einstein',
         role: 'Nhà vật lý lý thuyết',
         category: 'science',
-        avatar: 'assets/avatars/albert-einstein.jpg',
+        avatar: 'avatar-albert-einstein.jpg',
         initials: 'AE'
       },
       {
@@ -6998,7 +6998,7 @@ ANSWER KEYS
         author: 'Marie Curie',
         role: 'Nhà vật lý & hóa học',
         category: 'science',
-        avatar: 'assets/avatars/marie-curie.jpg',
+        avatar: 'avatar-marie-curie.jpg',
         initials: 'MC'
       },
       {
@@ -7006,7 +7006,7 @@ ANSWER KEYS
         author: 'Isaac Newton',
         role: 'Nhà toán học & vật lý',
         category: 'science',
-        avatar: 'assets/avatars/isaac-newton.jpg',
+        avatar: 'avatar-isaac-newton.jpg',
         initials: 'IN'
       },
       {
@@ -7014,7 +7014,7 @@ ANSWER KEYS
         author: 'Nikola Tesla',
         role: 'Nhà phát minh & kỹ sư điện',
         category: 'science',
-        avatar: 'assets/avatars/nikola-tesla.jpg',
+        avatar: 'avatar-nikola-tesla.jpg',
         initials: 'NT'
       },
       {
@@ -7022,7 +7022,7 @@ ANSWER KEYS
         author: 'Thomas Edison',
         role: 'Nhà phát minh',
         category: 'science',
-        avatar: 'assets/avatars/thomas-edison.jpg',
+        avatar: 'avatar-thomas-edison.jpg',
         initials: 'TE'
       },
       {
@@ -7030,7 +7030,7 @@ ANSWER KEYS
         author: 'Charles Darwin',
         role: 'Nhà tự nhiên học',
         category: 'science',
-        avatar: 'assets/avatars/charles-darwin.jpg',
+        avatar: 'avatar-charles-darwin.jpg',
         initials: 'CD'
       },
       {
@@ -7038,7 +7038,7 @@ ANSWER KEYS
         author: 'Galileo Galilei',
         role: 'Nhà thiên văn & vật lý học',
         category: 'science',
-        avatar: 'assets/avatars/galileo-galilei.jpg',
+        avatar: 'avatar-galileo-galilei.jpg',
         initials: 'GG'
       },
       {
@@ -7046,7 +7046,7 @@ ANSWER KEYS
         author: 'Richard Feynman',
         role: 'Nhà vật lý lượng tử',
         category: 'science',
-        avatar: 'assets/avatars/richard-feynman.jpg',
+        avatar: 'avatar-richard-feynman.jpg',
         initials: 'RF'
       },
       {
@@ -7054,7 +7054,7 @@ ANSWER KEYS
         author: 'Stephen Hawking',
         role: 'Nhà vật lý vũ trụ',
         category: 'science',
-        avatar: 'assets/avatars/stephen-hawking.jpg',
+        avatar: 'avatar-stephen-hawking.jpg',
         initials: 'SH'
       },
       {
@@ -7062,7 +7062,7 @@ ANSWER KEYS
         author: 'Alan Turing',
         role: 'Cha đẻ khoa học máy tính',
         category: 'science',
-        avatar: 'assets/avatars/alan-turing.jpg',
+        avatar: 'avatar-alan-turing.jpg',
         initials: 'AT'
       },
       {
@@ -7070,7 +7070,7 @@ ANSWER KEYS
         author: 'GS. Ngô Bảo Châu',
         role: 'Nhà toán học, Huy chương Fields',
         category: 'science',
-        avatar: 'assets/avatars/ngo-bao-chau.jpg',
+        avatar: 'avatar-ngo-bao-chau.jpg',
         initials: 'BC'
       },
       {
@@ -7078,7 +7078,7 @@ ANSWER KEYS
         author: 'GS. Trần Đại Nghĩa',
         role: 'Nhà khoa học & kỹ sư quân giới',
         category: 'science',
-        avatar: 'assets/avatars/tran-dai-nghia.jpg',
+        avatar: 'avatar-tran-dai-nghia.jpg',
         initials: 'ĐN'
       },
       {
@@ -7086,7 +7086,7 @@ ANSWER KEYS
         author: 'GS. Tôn Thất Tùng',
         role: 'Giáo sư y học & phẫu thuật',
         category: 'science',
-        avatar: 'assets/avatars/ton-that-tung.jpg',
+        avatar: 'avatar-ton-that-tung.jpg',
         initials: 'TT'
       },
 
@@ -7096,7 +7096,7 @@ ANSWER KEYS
         author: 'Chủ tịch Hồ Chí Minh',
         role: 'Anh hùng giải phóng dân tộc',
         category: 'vn_hero',
-        avatar: 'assets/avatars/ho-chi-minh.jpg',
+        avatar: 'avatar-ho-chi-minh.jpg',
         initials: 'HM'
       },
       {
@@ -7104,7 +7104,7 @@ ANSWER KEYS
         author: 'Chủ tịch Hồ Chí Minh',
         role: 'Danh nhân văn hóa kiệt xuất',
         category: 'vn_hero',
-        avatar: 'assets/avatars/ho-chi-minh.jpg',
+        avatar: 'avatar-ho-chi-minh.jpg',
         initials: 'HM'
       },
       {
@@ -7112,7 +7112,7 @@ ANSWER KEYS
         author: 'Chủ tịch Hồ Chí Minh',
         role: 'Chủ tịch nước Việt Nam',
         category: 'vn_hero',
-        avatar: 'assets/avatars/ho-chi-minh.jpg',
+        avatar: 'avatar-ho-chi-minh.jpg',
         initials: 'HM'
       },
       {
@@ -7120,7 +7120,7 @@ ANSWER KEYS
         author: 'Đại tướng Võ Nguyên Giáp',
         role: 'Tổng Tư lệnh Quân đội Nhân dân VN',
         category: 'vn_hero',
-        avatar: 'assets/avatars/vo-nguyen-giap.jpg',
+        avatar: 'avatar-vo-nguyen-giap.jpg',
         initials: 'VG'
       },
       {
@@ -7128,7 +7128,7 @@ ANSWER KEYS
         author: 'Đại tướng Võ Nguyên Giáp',
         role: 'Đại tướng Quân đội Nhân dân VN',
         category: 'vn_hero',
-        avatar: 'assets/avatars/vo-nguyen-giap.jpg',
+        avatar: 'avatar-vo-nguyen-giap.jpg',
         initials: 'VG'
       },
       {
@@ -7136,7 +7136,7 @@ ANSWER KEYS
         author: 'Trần Hưng Đạo',
         role: 'Quốc công Tiết chế thời Trần',
         category: 'vn_hero',
-        avatar: 'assets/avatars/tran-hung-dao.jpg',
+        avatar: 'avatar-tran-hung-dao.jpg',
         initials: 'HĐ'
       },
       {
@@ -7144,7 +7144,7 @@ ANSWER KEYS
         author: 'Trần Hưng Đạo',
         role: 'Anh hùng dân tộc Đại Việt',
         category: 'vn_hero',
-        avatar: 'assets/avatars/tran-hung-dao.jpg',
+        avatar: 'avatar-tran-hung-dao.jpg',
         initials: 'HĐ'
       },
       {
@@ -7152,7 +7152,7 @@ ANSWER KEYS
         author: 'Nguyễn Trãi',
         role: 'Anh hùng dân tộc & Danh nhân văn hóa',
         category: 'vn_hero',
-        avatar: 'assets/avatars/nguyen-trai.jpg',
+        avatar: 'avatar-nguyen-trai.jpg',
         initials: 'NT'
       },
       {
@@ -7160,7 +7160,7 @@ ANSWER KEYS
         author: 'Nguyễn Trãi',
         role: 'Nhà tư tưởng & thi hào Đại Việt',
         category: 'vn_hero',
-        avatar: 'assets/avatars/nguyen-trai.jpg',
+        avatar: 'avatar-nguyen-trai.jpg',
         initials: 'NT'
       },
       {
@@ -7168,7 +7168,7 @@ ANSWER KEYS
         author: 'Lê Quý Đôn',
         role: 'Nhà bác học thời Lê trung hưng',
         category: 'vn_hero',
-        avatar: 'assets/avatars/le-quy-don.jpg',
+        avatar: 'avatar-le-quy-don.jpg',
         initials: 'QĐ'
       },
       {
@@ -7176,7 +7176,7 @@ ANSWER KEYS
         author: 'Chu Văn An',
         role: 'Vạn thế sư biểu Việt Nam',
         category: 'vn_hero',
-        avatar: 'assets/avatars/chu-van-an.jpg',
+        avatar: 'avatar-chu-van-an.jpg',
         initials: 'VA'
       },
       {
@@ -7184,7 +7184,7 @@ ANSWER KEYS
         author: 'Bác sĩ Đặng Thùy Trâm',
         role: 'Liệt sĩ, Anh hùng LLVT nhân dân',
         category: 'vn_hero',
-        avatar: 'assets/avatars/dang-thuy-tram.jpg',
+        avatar: 'avatar-dang-thuy-tram.jpg',
         initials: 'TT'
       },
 
@@ -7194,7 +7194,7 @@ ANSWER KEYS
         author: 'Nelson Mandela',
         role: 'Tổng thống Nam Phi, Nobel Hòa bình',
         category: 'world_thinker',
-        avatar: 'assets/avatars/nelson-mandela.jpg',
+        avatar: 'avatar-nelson-mandela.jpg',
         initials: 'NM'
       },
       {
@@ -7202,7 +7202,7 @@ ANSWER KEYS
         author: 'Nelson Mandela',
         role: 'Nhà hoạt động nhân quyền',
         category: 'world_thinker',
-        avatar: 'assets/avatars/nelson-mandela.jpg',
+        avatar: 'avatar-nelson-mandela.jpg',
         initials: 'NM'
       },
       {
@@ -7210,7 +7210,7 @@ ANSWER KEYS
         author: 'Abraham Lincoln',
         role: 'Tổng thống thứ 16 của Hoa Kỳ',
         category: 'world_thinker',
-        avatar: 'assets/avatars/abraham-lincoln.jpg',
+        avatar: 'avatar-abraham-lincoln.jpg',
         initials: 'AL'
       },
       {
@@ -7218,7 +7218,7 @@ ANSWER KEYS
         author: 'Abraham Lincoln',
         role: 'Tổng thống thứ 16 của Hoa Kỳ',
         category: 'world_thinker',
-        avatar: 'assets/avatars/abraham-lincoln.jpg',
+        avatar: 'avatar-abraham-lincoln.jpg',
         initials: 'AL'
       },
       {
@@ -7226,7 +7226,7 @@ ANSWER KEYS
         author: 'Mahatma Gandhi',
         role: 'Anh hùng dân tộc Ấn Độ',
         category: 'world_thinker',
-        avatar: 'assets/avatars/mahatma-gandhi.jpg',
+        avatar: 'avatar-mahatma-gandhi.jpg',
         initials: 'MG'
       },
       {
@@ -7234,7 +7234,7 @@ ANSWER KEYS
         author: 'Mahatma Gandhi',
         role: 'Nhà tư tưởng hòa bình',
         category: 'world_thinker',
-        avatar: 'assets/avatars/mahatma-gandhi.jpg',
+        avatar: 'avatar-mahatma-gandhi.jpg',
         initials: 'MG'
       },
       {
@@ -7242,7 +7242,7 @@ ANSWER KEYS
         author: 'Martin Luther King Jr.',
         role: 'Nhà hoạt động dân quyền, Nobel Hòa bình',
         category: 'world_thinker',
-        avatar: 'assets/avatars/martin-luther-king-jr.jpg',
+        avatar: 'avatar-martin-luther-king-jr.jpg',
         initials: 'MK'
       },
       {
@@ -7250,7 +7250,7 @@ ANSWER KEYS
         author: 'Martin Luther King Jr.',
         role: 'Nhà hoạt động dân quyền',
         category: 'world_thinker',
-        avatar: 'assets/avatars/martin-luther-king-jr.jpg',
+        avatar: 'avatar-martin-luther-king-jr.jpg',
         initials: 'MK'
       },
       {
@@ -7258,7 +7258,7 @@ ANSWER KEYS
         author: 'Leonardo da Vinci',
         role: 'Danh họa & Thiên tài Phục hưng',
         category: 'world_thinker',
-        avatar: 'assets/avatars/leonardo-da-vinci.jpg',
+        avatar: 'avatar-leonardo-da-vinci.jpg',
         initials: 'LV'
       },
       {
@@ -7266,7 +7266,7 @@ ANSWER KEYS
         author: 'Leonardo da Vinci',
         role: 'Nhà phát minh & Danh họa Phục hưng',
         category: 'world_thinker',
-        avatar: 'assets/avatars/leonardo-da-vinci.jpg',
+        avatar: 'avatar-leonardo-da-vinci.jpg',
         initials: 'LV'
       },
       {
@@ -7274,7 +7274,7 @@ ANSWER KEYS
         author: 'Aristotle',
         role: 'Triết gia cổ đại Hy Lạp',
         category: 'world_thinker',
-        avatar: 'assets/avatars/aristotle.jpg',
+        avatar: 'avatar-aristotle.jpg',
         initials: 'AR'
       },
       {
@@ -7282,7 +7282,7 @@ ANSWER KEYS
         author: 'Aristotle',
         role: 'Triết gia & Nhà bách khoa cổ đại',
         category: 'world_thinker',
-        avatar: 'assets/avatars/aristotle.jpg',
+        avatar: 'avatar-aristotle.jpg',
         initials: 'AR'
       },
 
@@ -7292,7 +7292,7 @@ ANSWER KEYS
         author: 'Steve Jobs',
         role: 'Đồng sáng lập Apple',
         category: 'pioneer',
-        avatar: 'assets/avatars/steve-jobs.jpg',
+        avatar: 'avatar-steve-jobs.jpg',
         initials: 'SJ'
       },
       {
@@ -7300,7 +7300,7 @@ ANSWER KEYS
         author: 'Steve Jobs',
         role: 'Đồng sáng lập Apple',
         category: 'pioneer',
-        avatar: 'assets/avatars/steve-jobs.jpg',
+        avatar: 'avatar-steve-jobs.jpg',
         initials: 'SJ'
       },
       {
@@ -7308,7 +7308,7 @@ ANSWER KEYS
         author: 'Steve Jobs',
         role: 'Nhà tiên phong công nghệ',
         category: 'pioneer',
-        avatar: 'assets/avatars/steve-jobs.jpg',
+        avatar: 'avatar-steve-jobs.jpg',
         initials: 'SJ'
       },
       {
@@ -7316,7 +7316,7 @@ ANSWER KEYS
         author: 'Bill Gates',
         role: 'Đồng sáng lập Microsoft',
         category: 'pioneer',
-        avatar: 'assets/avatars/bill-gates.jpg',
+        avatar: 'avatar-bill-gates.jpg',
         initials: 'BG'
       },
       {
@@ -7324,7 +7324,7 @@ ANSWER KEYS
         author: 'Bill Gates',
         role: 'Đồng sáng lập Microsoft',
         category: 'pioneer',
-        avatar: 'assets/avatars/bill-gates.jpg',
+        avatar: 'avatar-bill-gates.jpg',
         initials: 'BG'
       },
       {
@@ -7332,7 +7332,7 @@ ANSWER KEYS
         author: 'Henry Ford',
         role: 'Nhà sáng lập Ford Motor',
         category: 'pioneer',
-        avatar: 'assets/avatars/henry-ford.jpg',
+        avatar: 'avatar-henry-ford.jpg',
         initials: 'HF'
       },
       {
@@ -7340,7 +7340,7 @@ ANSWER KEYS
         author: 'Henry Ford',
         role: 'Nhà tiên phong công nghiệp',
         category: 'pioneer',
-        avatar: 'assets/avatars/henry-ford.jpg',
+        avatar: 'avatar-henry-ford.jpg',
         initials: 'HF'
       },
       {
@@ -7348,7 +7348,7 @@ ANSWER KEYS
         author: 'Walt Disney',
         role: 'Nhà sáng lập The Walt Disney',
         category: 'pioneer',
-        avatar: 'assets/avatars/walt-disney.jpg',
+        avatar: 'avatar-walt-disney.jpg',
         initials: 'WD'
       },
       {
@@ -7356,7 +7356,7 @@ ANSWER KEYS
         author: 'Walt Disney',
         role: 'Nhà tiên phong hoạt hình',
         category: 'pioneer',
-        avatar: 'assets/avatars/walt-disney.jpg',
+        avatar: 'avatar-walt-disney.jpg',
         initials: 'WD'
       },
       {
@@ -7364,7 +7364,7 @@ ANSWER KEYS
         author: 'Warren Buffett',
         role: 'Nhà đầu tư huyền thoại',
         category: 'pioneer',
-        avatar: 'assets/avatars/warren-buffett.jpg',
+        avatar: 'avatar-warren-buffett.jpg',
         initials: 'WB'
       },
       {
@@ -7372,7 +7372,7 @@ ANSWER KEYS
         author: 'Warren Buffett',
         role: 'Chủ tịch Berkshire Hathaway',
         category: 'pioneer',
-        avatar: 'assets/avatars/warren-buffett.jpg',
+        avatar: 'avatar-warren-buffett.jpg',
         initials: 'WB'
       }
     ];
@@ -10774,6 +10774,23 @@ ANSWER KEYS
             mcqOptions.forEach(o => { o.isCorrect = (o.label === mappedLbl); });
           }
           const hasCorrectKey = mcqOptions.some(o => o.isCorrect);
+          if (!hasCorrectKey && mcqOptions.length > 0) {
+            mcqOptions[0].isCorrect = true;
+          }
+    } else if (questionText || imageData) {
+      // Part 3: Short answer (Strictly automatic grading)
+      parsedQuestions.push({
+        id: 'q_' + (idx + 1),
+        number: qNumber,
+        part: 3,
+        type: 'short',
+        text: questionText,
+        image: imageData,
+        shortAnswer: restoreInlineImgs(inlineShortAnswer)
+      });
+    }
+      });
+
           if (!hasCorrectKey && mcqOptions.length > 0) {
             mcqOptions[0].isCorrect = true;
           }
@@ -15368,8 +15385,8 @@ ANSWER KEYS
       isPendingStartPreview: () => Boolean(pendingStartIsPreview)
     });
   </script>
-  <script src="js/auto-formatter.js" defer></script>
-  <script src="js/exam-config-editor.js" defer></script>
+  <script src="auto-formatter.js" defer></script>
+  <script src="exam-config-editor.js" defer></script>
 </body>
 
 </html>
