@@ -10777,18 +10777,48 @@ ANSWER KEYS
           if (!hasCorrectKey && mcqOptions.length > 0) {
             mcqOptions[0].isCorrect = true;
           }
-    } else if (questionText || imageData) {
-      // Part 3: Short answer (Strictly automatic grading)
-      parsedQuestions.push({
-        id: 'q_' + (idx + 1),
-        number: qNumber,
-        part: 3,
-        type: 'short',
-        text: questionText,
-        image: imageData,
-        shortAnswer: restoreInlineImgs(inlineShortAnswer)
-      });
-    }
+          parsedQuestions.push({
+            id: 'q_' + (idx + 1),
+            number: qNumber,
+            part: 1,
+            type: 'mcq',
+            text: questionText,
+            image: imageData,
+            options: mcqOptions.map(({ rawLines, ...rest }) => rest),
+            missingKey: !hasCorrectKey
+          });
+        } else if (tfStatements.length >= 2) {
+          // Ensure unique labels a, b, c, d if duplicates occurred
+          const seenLabels = new Set();
+          const defaultLabels = ['a', 'b', 'c', 'd', 'e', 'f'];
+          tfStatements.forEach((st, stIdx) => {
+            st.text = restoreInlineImgs(st.text);
+            if (seenLabels.has(st.label)) {
+              st.label = defaultLabels[stIdx] || String(stIdx + 1);
+            }
+            seenLabels.add(st.label);
+          });
+          parsedQuestions.push({
+            id: 'q_' + (idx + 1),
+            number: qNumber,
+            part: 2,
+            type: 'tf',
+            text: questionText,
+            image: imageData,
+            statements: tfStatements.map(({ rawLines, ...rest }) => rest)
+          });
+        } else if (questionText || imageData) {
+          // Part 3: Short answer (Strictly automatic grading)
+          parsedQuestions.push({
+            id: 'q_' + (idx + 1),
+            number: qNumber,
+            part: 3,
+            type: 'short',
+            text: questionText,
+            image: imageData,
+            shortAnswer: restoreInlineImgs(inlineShortAnswer)
+          });
+        }
       });
 
     // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely
@@ -15370,7 +15400,7 @@ ANSWER KEYS
   </script>
   <script src="auto-formatter.js" defer></script>
   <script src="exam-config-editor.js" defer></script>
-  <script src="js/share-simple.js" defer></script>
+  <script src="share-simple.js" defer></script>
 </body>
 
 </html>
