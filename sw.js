@@ -3,7 +3,7 @@
 // - Automatic purge of old CACHE_VERSION buckets during activate + clients.claim().
 // - Cache-First for external CDN libraries (KaTeX, Mammoth, SheetJS, PDF.js, Chart.js, DOMPurify, Tailwind, Lucide, Fonts).
 
-const CACHE_VERSION = 'v2026-11-29-02';
+const CACHE_VERSION = 'v2026-11-29-03';
 const APP_CACHE = `anninh-edutech-app-${CACHE_VERSION}`;
 const CDN_CACHE = `anninh-edutech-cdn-${CACHE_VERSION}`;
 const KEEP_CACHES = new Set([APP_CACHE, CDN_CACHE]);
@@ -13,6 +13,7 @@ const APP_SHELL_URLS = [
   './index.html',
   './auto-formatter.js',
   './exam-config-editor.js',
+  './js/share-simple.js',
   './manifest.json',
   './logo.png',
   './icon.svg',
@@ -271,9 +272,8 @@ async function networkFirstApp(request) {
 }
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
   const { request } = event;
-  if (!request) return;
+  if (!request || request.method !== 'GET') return;
 
   let urlObj;
   try {
@@ -282,6 +282,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (urlObj.pathname.startsWith('/api/')) return;
   if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') return;
 
   if (ANALYTICS_HOSTS.has(urlObj.hostname)) {
