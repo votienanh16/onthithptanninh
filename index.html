@@ -6233,6 +6233,7 @@ ANSWER KEYS
   <!-- ===================================================================== -->
   <!-- COMPLETE JAVASCRIPT APPLICATION ENGINE (INLINE SINGLE-FILE)          -->
   <!-- ===================================================================== -->
+  <script src="sample-exams.js"></script>
   <script>
     // AN NINH EDUTECH - SECTION: STATE
     // Cau hinh, bien trang thai dung chung, tien ich chung va doc/ghi localStorage.
@@ -6247,6 +6248,7 @@ ANSWER KEYS
     const TELEMETRY_ENDPOINT = "";
     const OFFICIAL_SITE_URL = 'https://onthithptanninh.pages.dev/';
     const STORAGE_EXAMS_KEY = 'thpt_anninh_exams_v1';
+    const STORAGE_SAMPLE_MIGRATION_KEY = 'sample_exams_migrated_toan_10_11_12_v1';
     const STORAGE_RESULTS_KEY = 'thpt_anninh_results_v1';
     const STORAGE_MY_EXAMS_KEY = 'thpt_anninh_my_exam_ids_v1';
     const STORAGE_ACTIVE_SESSION_KEY = 'thpt_anninh_active_session_v1';
@@ -8196,37 +8198,46 @@ ANSWER KEYS
     function initAppStorage() {
       loadMyCreatedExamIds();
 
-      const savedExams = safeGetLocalStorage(STORAGE_EXAMS_KEY);
-      if (savedExams) {
-        try {
-          examsList = JSON.parse(savedExams);
-        } catch (e) {
-          examsList = [];
-        }
-      }
-
-      if (!Array.isArray(examsList)) {
-        examsList = [];
-      }
-      const beforeFilterLen = examsList.length;
-      examsList = examsList.filter(ex => {
-        if (!ex || typeof ex !== 'object' || !Array.isArray(ex.questions) || ex.questions.length === 0) return false;
-        const idStr = String(ex.id || '');
-        if (/^exam_default_[123]$/.test(idStr) && !myCreatedExamIds.has(idStr)) return false;
-        return true;
-      });
-      let healedExams = examsList.length !== beforeFilterLen;
-      examsList.forEach(ex => {
-        if (!ex.subject && typeof inferExamSubjectFromNameAndText === 'function') {
-          const inferred = inferExamSubjectFromNameAndText(ex.title || '', ex.rawAzota || '');
-          if (inferred) {
-            ex.subject = inferred;
-            healedExams = true;
+      const hasMigratedSamples = safeGetLocalStorage(STORAGE_SAMPLE_MIGRATION_KEY) === '1';
+      if (!hasMigratedSamples) {
+        myCreatedExamIds.clear();
+        safeSetLocalStorage(STORAGE_MY_EXAMS_KEY, '[]');
+        examsList = getDefaultSampleExamsClone();
+        persistExamsToLocal();
+        safeSetLocalStorage(STORAGE_SAMPLE_MIGRATION_KEY, '1');
+      } else {
+        const savedExams = safeGetLocalStorage(STORAGE_EXAMS_KEY);
+        if (savedExams === null) {
+          examsList = getDefaultSampleExamsClone();
+          persistExamsToLocal();
+        } else {
+          try {
+            examsList = JSON.parse(savedExams);
+          } catch (e) {
+            examsList = [];
           }
+          if (!Array.isArray(examsList)) {
+            examsList = [];
+          }
+          const beforeFilterLen = examsList.length;
+          examsList = examsList.filter(ex => {
+            if (!ex || typeof ex !== 'object' || !Array.isArray(ex.questions) || ex.questions.length === 0) return false;
+            return true;
+          });
+          let healedExams = examsList.length !== beforeFilterLen;
+          examsList.forEach(ex => {
+            if (!ex.subject && typeof inferExamSubjectFromNameAndText === 'function') {
+              const inferred = inferExamSubjectFromNameAndText(ex.title || '', ex.rawAzota || '');
+              if (inferred) {
+                ex.subject = inferred;
+                healedExams = true;
+              }
+            }
+          });
+          syncExamMemoryIndex();
+          if (healedExams) persistExamsToLocal();
         }
-      });
-      syncExamMemoryIndex();
-      if (healedExams) persistExamsToLocal();
+      }
 
       const savedResults = safeGetLocalStorage(STORAGE_RESULTS_KEY);
       if (savedResults) {
@@ -8485,99 +8496,30 @@ ANSWER KEYS
     });
 
     // AN NINH EDUTECH - SECTION: DATA
-    // De mau Azota mac dinh, danh sach chuyen de va seedDefaultExams().
+    // Khoi tao 3 de mau mac dinh tu window.DEFAULT_SAMPLE_EXAMS (sample-exams.js) va danh sach chuyen de.
     // Kho cau hay sai mac dinh LUON rong [] cho nguoi dung moi (xem initWrongVaultStorage trong features.js).
     // ---------------------------------------------------------------------
-    // 1. SAMPLE AZOTA TEXT & INITIAL SEED DATA
+    // 1. DEFAULT SAMPLE EXAMS HELPERS
     // ---------------------------------------------------------------------
-    const DEFAULT_AZOTA_SAMPLE = `Câu 1. Cho hàm số $y = x^3 - 3x + 2$. Giá trị cực đại của hàm số đã cho bằng:
-*A. $4$
-B. $0$
-C. $2$
-D. $-1$
+    function getDefaultSampleExamsClone() {
+      const source = Array.isArray(window.DEFAULT_SAMPLE_EXAMS) ? window.DEFAULT_SAMPLE_EXAMS : [];
+      try {
+        return JSON.parse(JSON.stringify(source));
+      } catch (e) {
+        return [];
+      }
+    }
 
-Câu 2. Trong vật lý hạt nhân, phản ứng nhiệt hạch và phân hạch đều là các phản ứng:
-A. Thu năng lượng
-*B. Tỏa năng lượng
-C. Không làm thay đổi số khối
-D. Xảy ra tự phát ở điều kiện thường
-
-Câu 3. Cho dung dịch chứa $0,1$ mol $\\text{NaOH}$ tác dụng hoàn toàn với dung dịch $\\text{HCl}$ dư. Khối lượng muối $\\text{NaCl}$ thu được là:
-A. $4,85\\text{ g}$
-B. $6,85\\text{ g}$
-*C. $5,85\\text{ g}$
-D. $3,65\\text{ g}$
-
-Câu 4. Cho hàm số $f(x) = x^2 - 4x + 3$ có đồ thị $(P)$. Xét tính đúng sai của các mệnh đề sau:
-*a) Đồ thị $(P)$ có đỉnh là điểm $I(2; -1)$.
-b) Hàm số đồng biến trên khoảng $(-\\infty; 2)$.
-*c) Đồ thị $(P)$ cắt trục tung tại điểm có tung độ bằng $3$.
-d) Phương trình $f(x) = 0$ vô nghiệm.
-
-Câu 5. Một vật dao động điều hòa với phương trình $x = 5\\cos(2\\pi t)$ (cm). Xét các phát biểu sau:
-*a) Biên độ dao động của vật bằng $5\\text{ cm}$.
-b) Tần số góc của dao động là $\\pi\\text{ rad/s}$.
-*c) Chu kỳ dao động của vật là $T = 1\\text{ s}$.
-d) Tại thời điểm $t = 0$, vật ở vị trí cân bằng.
-
-Câu 6. Tính giá trị của biểu thức $A = 100 + 23$.
-Câu 7. Một ô tô chuyển động thẳng đều với vận tốc $78\\text{ km/h}$ trong $3$ giờ. Tính quãng đường ô tô đi được (đơn vị: km).
-Câu 8. Giải phương trình $\\sqrt{x - 45} = \\sqrt{300}$ và tìm giá trị của $x$.
-
-ANSWER KEYS
-1.123
-2.234
-3.345`;
-
-    const SAMPLE_PHYSICS_AZOTA = `Câu 1. Một sóng cơ có tần số $f = 50\\text{ Hz}$ truyền trong môi trường với tốc độ $v = 100\\text{ m/s}$. Bước sóng $\\lambda$ là:
-*A. $2\\text{ m}$
-B. $0,5\\text{ m}$
-C. $5000\\text{ m}$
-D. $20\\text{ m}$
-
-Câu 2. Đặt điện áp xoay chiều $u = 200\\sqrt{2}\\cos(100\\pi t)$ (V) vào hai đầu đoạn mạch. Điện áp hiệu dụng bằng:
-A. $200\\sqrt{2}\\text{ V}$
-*B. $200\\text{ V}$
-C. $100\\text{ V}$
-D. $100\\sqrt{2}\\text{ V}$
-
-Câu 3. Cho mạch điện kín gồm nguồn điện có suất điện động $E = 12\\text{ V}$, điện trở trong $r = 1\\text{ }\\Omega$ và mạch ngoài $R = 5\\text{ }\\Omega$.
-*a) Cường độ dòng điện trong mạch chính là $I = 2\\text{ A}$.
-*b) Hiệu điện thế mạch ngoài là $U = 10\\text{ V}$.
-c) Công suất tiêu thụ mạch ngoài là $40\\text{ W}$.
-d) Khi mạch ngoài hở thì hiệu điện thế hai cực nguồn bằng $0\\text{ V}$.
-
-Câu 4. Một con lắc lò xo có độ cứng $k = 100\\text{ N/m}$ dao động điều hòa với biên độ $A = 0,1\\text{ m}$. Tính cơ năng của con lắc theo đơn vị mJ (mili-Jun).
-Câu 5. Một vật rơi tự do từ độ cao $h = 20\\text{ m}$ xuống đất tại nơi có $g = 10\\text{ m/s}^2$. Vận tốc khi chạm đất bằng bao nhiêu m/s?
-
-ANSWER KEYS
-1.500
-2.20`;
-
-    const SAMPLE_CHEM_AZOTA = `Câu 1. Kim loại nào sau đây dẫn điện tốt nhất trong tất cả các kim loại?
-A. Đồng ($\\text{Cu}$)
-B. Vàng ($\\text{Au}$)
-*C. Bạc ($\\text{Ag}$)
-D. Nhôm ($\\text{Al}$)
-
-Câu 2. Chất nào sau đây thuộc loại ester?
-*A. $\\text{CH}_3\\text{COOC}_2\\text{H}_5$
-B. $\\text{CH}_3\\text{COOH}$
-C. $\\text{C}_2\\text{H}_5\\text{OH}$
-D. $\\text{CH}_3\\text{CHO}$
-
-Câu 3. Cho các phát biểu về nguyên tố Sắt ($\\text{Fe}, Z = 26$):
-*a) Sắt là kim loại chuyển tiếp thuộc chu kỳ 4.
-b) Sắt không tác dụng với dung dịch $\\text{HCl}$ loãng.
-*c) Trong hợp chất, sắt có số oxi hóa phổ biến là $+2$ và $+3$.
-d) Sắt tan hoàn toàn trong $\\text{HNO}_3$ đặc, nguội.
-
-Câu 4. Cho biết phân tử khối của hợp chất $\\text{CaCO}_3$ bằng bao nhiêu?
-Câu 5. Đốt cháy hoàn toàn $0,5\\text{ mol}$ khí $\\text{CH}_4$ thu được bao nhiêu gam $\\text{H}_2\\text{O}$?
-
-ANSWER KEYS
-1.100
-2.18`;
+    function getPrimarySampleAzotaText() {
+      const source = Array.isArray(window.DEFAULT_SAMPLE_EXAMS) ? window.DEFAULT_SAMPLE_EXAMS : [];
+      const first = source[0];
+      if (!first) return '';
+      if (first.rawAzota && String(first.rawAzota).trim()) return String(first.rawAzota);
+      if (Array.isArray(first.questions) && typeof reconstructAzotaFromQuestions === 'function') {
+        return reconstructAzotaFromQuestions(first.questions) || '';
+      }
+      return '';
+    }
 
     // 5 EdTech Feature States
     const VAULT_TOPICS = [
@@ -8590,8 +8532,9 @@ ANSWER KEYS
     ];
 
     function seedDefaultExams() {
-      examsList = [];
+      examsList = getDefaultSampleExamsClone();
       if (typeof syncExamMemoryIndex === 'function') syncExamMemoryIndex();
+      if (typeof persistExamsToLocal === 'function') persistExamsToLocal();
     }
 
     Object.assign(window, {
@@ -11286,7 +11229,8 @@ ANSWER KEYS
     // 7. AZOTA GUIDE ACTIONS & CREATOR LIVE PREVIEW
     // ---------------------------------------------------------------------
     async function copySampleAzota() {
-      const ok = await copyTextSafe(DEFAULT_AZOTA_SAMPLE);
+      const sampleText = getPrimarySampleAzotaText();
+      const ok = sampleText ? await copyTextSafe(sampleText) : false;
       showCuteToast(
         ok ? '📋 Đã sao chép đề mẫu 3 phần chuẩn vào bộ nhớ tạm!' : '⚠️ Không thể tự động copy, bạn hãy bấm "Nạp đề mẫu 3 phần" nhé!',
         ok ? '🌸' : '💡'
@@ -11294,13 +11238,15 @@ ANSWER KEYS
     }
 
     function downloadSampleAzotaFile() {
-      downloadTextFile('de-mau-dinh-dang-chuan-thpt-anninh.txt', DEFAULT_AZOTA_SAMPLE);
+      const sampleText = getPrimarySampleAzotaText();
+      if (!sampleText) return;
+      downloadTextFile('de-mau-dinh-dang-chuan-thpt-anninh.txt', sampleText);
       showCuteToast('📥 Đã tải xuống file đề mẫu định dạng chuẩn (.txt)!', '🎉');
     }
 
     function loadSampleIntoCreator() {
       cancelEditExamMode(true);
-      document.getElementById('azota-textarea').value = DEFAULT_AZOTA_SAMPLE;
+      document.getElementById('azota-textarea').value = getPrimarySampleAzotaText();
       switchTab('create');
       parseAndPreviewAzota();
       showCuteToast('✨ Đã nạp đề mẫu 3 phần vào Trình Tạo Đề!', '🚀');
@@ -12659,7 +12605,7 @@ ANSWER KEYS
     function downloadExamAzotaTxt(examId) {
       const ex = findExamById(examId);
       if (!ex) return;
-      const content = ex.rawAzota || reconstructAzotaFromQuestions(ex.questions) || DEFAULT_AZOTA_SAMPLE;
+      const content = ex.rawAzota || reconstructAzotaFromQuestions(ex.questions) || getPrimarySampleAzotaText();
       downloadTextFile(`${ex.title}.txt`, content);
       showCuteToast(`📥 Đã tải xuống bản đề "${ex.title}" (.txt)!`, '📄');
     }
