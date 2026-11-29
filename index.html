@@ -2948,6 +2948,130 @@
     html[data-theme="dark"] .delete-exam-btn-confirm:hover {
       background-color: #dc2626 !important;
     }
+
+    /* Post-Upload Action Modal (100% Solid Opaque Light & Dark) */
+    #modal-upload-actions.hidden {
+      display: none !important;
+    }
+
+    #modal-upload-actions:not(.hidden) {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.55) !important;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    html .upload-action-modal-card {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #0f172a !important;
+      border: 1.5px solid #e2e8f0 !important;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.30) !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card {
+      background: #1e293b !important;
+      background-color: #1e293b !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+      box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.72) !important;
+    }
+
+    html .upload-action-modal-card .uam-sub {
+      color: #475569;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-sub {
+      color: #cbd5e1;
+    }
+
+    html .upload-action-modal-card .uam-close-btn {
+      background-color: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-close-btn {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+
+    html .upload-action-modal-card .uam-config-strip {
+      background-color: #f8fafc !important;
+      border: 1.5px solid #e2e8f0 !important;
+      color: #1e293b !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-config-strip {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    html .upload-action-modal-card .uam-stat-card {
+      background-color: #f8fafc !important;
+      border: 1.5px solid #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-stat-card {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+
+    html .upload-action-modal-card .uam-pill {
+      background-color: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-pill {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+      color: #e2e8f0 !important;
+    }
+
+    html .upload-action-modal-card .uam-warn {
+      background-color: #fffbeb !important;
+      border: 1.5px solid #fcd34d !important;
+      color: #92400e !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-warn {
+      background-color: #451a03 !important;
+      border-color: #b45309 !important;
+      color: #fde68a !important;
+    }
+
+    html .upload-action-modal-card .uam-btn-edit-config {
+      background-color: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1.5px solid #cbd5e1 !important;
+    }
+
+    html .upload-action-modal-card .uam-btn-edit-config:hover {
+      background-color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-btn-edit-config {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+      border-color: #475569 !important;
+    }
+
+    html[data-theme="dark"] .upload-action-modal-card .uam-btn-edit-config:hover {
+      background-color: #334155 !important;
+    }
   </style>
 </head>
 
@@ -3900,367 +4024,339 @@ ANSWER KEYS
         </button>
       </div>
 
-      <!-- Main Grid: Left Configuration & File Input | Right Azota Editor & Live Preview -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+      <!-- Main Stack: 1. Upload -> 2. Mode -> 3. General -> 4. Security & Advanced -> 5. Live Preview -->
+      <div id="create-sections-stack" class="space-y-6">
 
-        <!-- LEFT COLUMN (5 cols): Exam Mode, General Settings, Security & Advanced -->
-        <div class="lg:col-span-5 space-y-6">
-
-          <!-- 4.1. Cấu hình loại bài thi (2 chế độ rõ rệt: Kiểm tra vs Luyện tập) -->
-          <div class="bg-white rounded-3xl border-2 border-pink-200 p-6 shadow-sm space-y-4">
+        <!-- 1. Tải File lên hệ thống -->
+        <div id="create-section-1" class="bg-white rounded-3xl border-2 border-pink-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
-                <i data-lucide="sliders" class="w-5 h-5"></i>
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
               </div>
               <div>
-                <h3 class="text-base font-bold text-slate-800">1. Chế Độ Bài Thi</h3>
-                <p class="text-xs text-slate-500 font-medium">Chọn hình thức tổ chức thi phù hợp</p>
+                <h3 class="text-base font-bold text-slate-800">1. Tải File lên hệ thống</h3>
+                <p class="text-xs text-slate-500 font-medium">Hỗ trợ chọn 1 hoặc nhiều file: .docx, .xlsx, .csv, .pdf
+                  (có text), .tex, .txt &amp; Ảnh (.png/.jpg)</p>
+              </div>
+            </div>
+            <span id="upload-status-badge"
+              class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+              Sẵn sàng nhận file ✨
+            </span>
+          </div>
+
+          <!-- Drag and Drop Zone -->
+          <div id="drop-zone" role="button" tabindex="0" ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)"
+            onclick="document.getElementById('file-upload-input').click()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('file-upload-input').click();}"
+            class="cursor-pointer rounded-3xl border-2 border-dashed border-pink-300 bg-gradient-to-br from-pink-50/60 via-amber-50/40 to-emerald-50/60 hover:from-pink-100/70 hover:to-emerald-100/70 p-6 text-center transition-all duration-200 group">
+            <input id="file-upload-input" type="file" multiple
+              accept=".pdf,.docx,.xlsx,.xls,.csv,.azt,.tex,.txt,.png,.jpg,.jpeg,.webp"
+              onchange="handleFileSelect(event)" class="hidden" />
+            <div
+              class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-200 text-pink-500 mx-auto flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+              <i data-lucide="file-up" class="w-7 h-7"></i>
+            </div>
+            <p class="mt-3 text-sm sm:text-base font-bold text-slate-700">
+              Kéo thả file đề thi vào đây hoặc <span class="text-pink-600 underline">nhấn để chọn file từ máy</span>
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold">
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-pink-200 text-pink-700">.DOCX</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700">.XLSX /
+                .CSV</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-amber-700">.PDF
+                (Text)</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-purple-200 text-purple-700">.TXT /
+                .MD</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-sky-200 text-sky-700">.TEX (LaTeX)</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-teal-200 text-teal-700">Ảnh minh họa
+                (.PNG/.JPG)</span>
+            </div>
+          </div>
+
+          <!-- Khung Textarea định dạng chuẩn -->
+          <div class="space-y-2.5 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                <i data-lucide="code" class="w-4 h-4 text-pink-500"></i>
+                <span>Nội dung văn bản đề thi (Định dạng chuẩn 3 phần):</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-auto-format-raw" type="button"
+                  onclick="window.ExamAutoFormatter && window.ExamAutoFormatter.formatFromTextarea(true)"
+                  class="cursor-pointer px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tự chuẩn hóa đề thô
+                </button>
+                <button type="button" onclick="insertLatexSnippet()"
+                  class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="sigma" class="w-3.5 h-3.5"></i> + Công thức LaTeX
+                </button>
+                <button type="button" onclick="triggerInlineImageUpload()"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> + Chèn ảnh minh họa
+                </button>
+                <input id="inline-img-input" type="file" accept="image/*" onchange="handleInlineImageInsert(event)"
+                  class="hidden" />
+                <button type="button" onclick="clearAzotaEditor()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa trắng
+                </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <!-- Chế độ Kiểm tra -->
-              <label id="card-mode-exam" onclick="selectExamMode('exam')"
-                class="cursor-pointer rounded-2xl p-4 border-2 border-pink-400 bg-pink-50/80 transition-all duration-200 flex flex-col justify-between gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">Chế độ Kiểm
-                    tra</span>
-                  <input type="radio" name="examMode" value="exam" checked class="accent-pink-500 w-4 h-4" />
-                </div>
-                <p class="text-xs text-slate-600 font-medium leading-relaxed mt-1">
-                  Học sinh <strong>chỉ được nộp bài 1 lần duy nhất</strong> để lấy điểm chính thức. Không hiện đáp án
-                  khi đang làm.
-                </p>
-              </label>
+            <textarea id="azota-textarea" rows="13" oninput="debouncedParseAndPreviewAzota()"
+              placeholder="Dán nội dung đề thi theo định dạng chuẩn vào đây (Phần 1: *A. B. C. D. | Phần 2: *a) b) *c) d) | Phần 3: Trả lời ngắn + ANSWER KEYS ở cuối)..."
+              class="w-full p-4 rounded-2xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-mono text-xs sm:text-sm text-slate-800 bg-slate-50/70 leading-relaxed"></textarea>
+          </div>
+        </div>
 
-              <!-- Chế độ Luyện tập -->
-              <label id="card-mode-practice" onclick="selectExamMode('practice')"
-                class="cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-slate-50/60 hover:border-emerald-300 transition-all duration-200 flex flex-col justify-between gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold">Chế độ Luyện
-                    tập</span>
-                  <input type="radio" name="examMode" value="practice" class="accent-emerald-500 w-4 h-4" />
-                </div>
-                <p class="text-xs text-slate-600 font-medium leading-relaxed mt-1">
-                  Cho phép <strong>làm đi làm lại nhiều lần</strong> và <strong>xem ngay đáp án</strong> chi tiết sau
-                  mỗi câu hỏi.
-                </p>
+        <!-- 2. Chế độ bài thi -->
+        <div id="create-section-2" class="bg-white rounded-3xl border-2 border-pink-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+              <i data-lucide="sliders" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">2. Chế độ bài thi</h3>
+              <p class="text-xs text-slate-500 font-medium">Chọn hình thức tổ chức thi phù hợp</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Chế độ Kiểm tra -->
+            <label id="card-mode-exam" onclick="selectExamMode('exam')"
+              class="cursor-pointer rounded-2xl p-4 border-2 border-pink-400 bg-pink-50/80 transition-all duration-200 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-pink-500 text-white text-xs font-bold">Chế độ Kiểm
+                  tra</span>
+                <input type="radio" name="examMode" value="exam" checked class="accent-pink-500 w-4 h-4" />
+              </div>
+              <p class="text-xs text-slate-600 font-medium leading-relaxed mt-1">
+                Học sinh <strong>chỉ được nộp bài 1 lần duy nhất</strong> để lấy điểm chính thức. Không hiện đáp án
+                khi đang làm.
+              </p>
+            </label>
+
+            <!-- Chế độ Luyện tập -->
+            <label id="card-mode-practice" onclick="selectExamMode('practice')"
+              class="cursor-pointer rounded-2xl p-4 border-2 border-slate-200 bg-slate-50/60 hover:border-emerald-300 transition-all duration-200 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-bold">Chế độ Luyện
+                  tập</span>
+                <input type="radio" name="examMode" value="practice" class="accent-emerald-500 w-4 h-4" />
+              </div>
+              <p class="text-xs text-slate-600 font-medium leading-relaxed mt-1">
+                Cho phép <strong>làm đi làm lại nhiều lần</strong> và <strong>xem ngay đáp án</strong> chi tiết sau
+                mỗi câu hỏi.
+              </p>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Thông tin chung của đề thi -->
+        <div id="create-section-3" class="bg-white rounded-3xl border-2 border-emerald-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="settings-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">3. Thông tin chung của đề thi</h3>
+              <p class="text-xs text-slate-500 font-medium">Thiết lập tên đề, khối lớp, môn học và thời gian</p>
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề thi <span
+                  class="text-rose-500">*</span></label>
+              <input id="cfg-title" type="text" placeholder="VD: Đề Ôn Thi Học Kỳ 1 - Toán 12 (Định Dạng Chuẩn)"
+                value="Đề Ôn Tập Tổng Hợp Toán - Lý - Hóa (Định Dạng Chuẩn)"
+                class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none text-sm font-semibold text-slate-800 bg-pink-50/20" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Khối học</label>
+                <select id="cfg-grade"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none text-sm font-bold text-slate-700 bg-emerald-50/30">
+                  <option value="10">Khối 10</option>
+                  <option value="11" selected>Khối 11</option>
+                  <option value="12">Khối 12</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Môn học</label>
+                <select id="cfg-subject" onchange="this.dataset.userPicked='1'"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none text-sm font-bold text-slate-700 bg-emerald-50/30">
+                  <option value="Toán học" selected>Toán học</option>
+                  <option value="Vật lý">Vật lý</option>
+                  <option value="Hóa học">Hóa học</option>
+                  <option value="Sinh học">Sinh học</option>
+                  <option value="Tiếng Anh">Tiếng Anh</option>
+                  <option value="Ngữ văn">Ngữ văn</option>
+                  <option value="Lịch sử">Lịch sử</option>
+                  <option value="Địa lý">Địa lý</option>
+                  <option value="Tin học">Tin học</option>
+                  <option value="GDKT & PL">GDKT & PL</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút)</label>
+                <input id="cfg-duration" type="number" min="1" max="300" value="45"
+                  class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-200 focus:border-amber-400 focus:outline-none text-sm font-bold text-slate-800 bg-amber-50/30" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Thang trọng số chấm điểm tự động</label>
+              <select id="cfg-scoring-mode"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-700 bg-pink-50/20">
+                <option value="moet" selected>Chuẩn Bộ GD&amp;ĐT (P1: 0.25đ • P2: 1.0đ • P3: 0.5đ — Quy thang 10)
+                </option>
+                <option value="equal">Chia đều theo tổng số câu hỏi (1 : 1 : 1)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Cấu hình Bảo mật & Nâng cao -->
+        <div id="create-section-4" class="bg-white rounded-3xl border-2 border-amber-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">4. Cấu hình Bảo mật &amp; Nâng cao</h3>
+              <p class="text-xs text-slate-500 font-medium">Chống gian lận, mật khẩu, đảo đề và tạo đề con</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Giới hạn số lượt làm</label>
+              <select id="cfg-max-attempts"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-100 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-700 bg-amber-50/20">
+                <option value="1">1 lượt duy nhất (Kiểm tra)</option>
+                <option value="2">Tối đa 2 lượt</option>
+                <option value="3">Tối đa 3 lượt</option>
+                <option value="0">Không giới hạn lượt làm</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu đề thi (Mã hóa SHA-256)</label>
+              <input id="cfg-password" type="password" autocomplete="new-password"
+                placeholder="Để trống nếu không khóa"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-100 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold text-slate-700 bg-amber-50/20" />
+              <label id="cfg-password-clear-wrap"
+                class="hidden mt-1.5 items-center gap-1.5 text-[11px] font-bold text-rose-600 cursor-pointer">
+                <input id="cfg-password-clear" type="checkbox" class="accent-rose-500 w-3.5 h-3.5 rounded" />
+                <span>Gỡ bỏ mật khẩu bảo vệ hiện tại</span>
               </label>
             </div>
           </div>
 
-          <!-- 4.2. Cấu hình chung của đề -->
-          <div class="bg-white rounded-3xl border-2 border-emerald-200 p-6 shadow-sm space-y-4">
+          <!-- Checkboxes for Monitoring, Student Info, Shuffling, Sub-exams -->
+          <div class="space-y-2.5 pt-1 text-xs sm:text-sm font-semibold text-slate-700">
+            <label
+              class="flex items-center justify-between p-3 rounded-2xl bg-pink-50/60 border border-pink-200 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <i data-lucide="eye" class="w-4 h-4 text-pink-500"></i>
+                <span>Giám sát tự động chuyển Tab / Ẩn màn hình</span>
+              </span>
+              <input id="cfg-anticheat" type="checkbox" checked class="accent-pink-500 w-4 h-4 rounded" />
+            </label>
+
+            <label
+              class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+                <span>Yêu cầu nhập Họ & Tên, Lớp trước khi vào thi</span>
+              </span>
+              <input id="cfg-require-info" type="checkbox" checked class="accent-emerald-500 w-4 h-4 rounded" />
+            </label>
+
+            <label
+              class="flex items-center justify-between p-3 rounded-2xl bg-amber-50/60 border border-amber-200 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-4 h-4 text-amber-600"></i>
+                <span>Đảo câu hỏi & Đảo thứ tự đáp án ngẫu nhiên</span>
+              </span>
+              <input id="cfg-shuffle" type="checkbox" checked class="accent-amber-500 w-4 h-4 rounded" />
+            </label>
+
+            <div class="p-3 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
+              <label class="flex items-center justify-between cursor-pointer">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="layers" class="w-4 h-4 text-purple-600"></i>
+                  <span>Tùy chọn tạo đề con (Sinh nhiều Mã đề tự động)</span>
+                </span>
+                <input id="cfg-subexam" type="checkbox" checked onchange="toggleSubExamConfig()"
+                  class="accent-purple-500 w-4 h-4 rounded" />
+              </label>
+              <div id="subexam-options" class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="text-[11px] text-purple-700 font-bold">Số lượng mã đề con:</label>
+                  <select id="cfg-subexam-count"
+                    class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-purple-200 bg-white text-xs font-bold text-slate-700">
+                    <option value="2">2 Mã đề (101, 102)</option>
+                    <option value="4" selected>4 Mã đề (101 - 104)</option>
+                    <option value="6">6 Mã đề (101 - 106)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] text-purple-700 font-bold">Số câu rút ngẫu nhiên:</label>
+                  <input id="cfg-subexam-limit" type="number" min="0" placeholder="0 = Lấy toàn bộ" value="0"
+                    class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-purple-200 bg-white text-xs font-bold text-slate-700" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Kết quả xem trước -->
+        <div id="create-section-5" class="bg-white rounded-3xl border-2 border-emerald-200 p-6 shadow-sm space-y-4">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-3">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                <i data-lucide="settings-2" class="w-5 h-5"></i>
+                <i data-lucide="cpu" class="w-5 h-5"></i>
               </div>
               <div>
-                <h3 class="text-base font-bold text-slate-800">2. Thông Tin Chung Của Đề Thi</h3>
-                <p class="text-xs text-slate-500 font-medium">Thiết lập tên đề, khối lớp, môn học và thời gian</p>
+                <h3 class="text-base font-bold text-slate-800">5. Kết quả xem trước</h3>
+                <p class="text-xs text-slate-500 font-medium">Kiểm tra trực tiếp câu hỏi, đáp án `*` và công thức
+                  KaTeX</p>
               </div>
             </div>
 
-            <div class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Tên đề thi <span
-                    class="text-rose-500">*</span></label>
-                <input id="cfg-title" type="text" placeholder="VD: Đề Ôn Thi Học Kỳ 1 - Toán 12 (Định Dạng Chuẩn)"
-                  value="Đề Ôn Tập Tổng Hợp Toán - Lý - Hóa (Định Dạng Chuẩn)"
-                  class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none text-sm font-semibold text-slate-800 bg-pink-50/20" />
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Khối học</label>
-                  <select id="cfg-grade"
-                    class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none text-sm font-bold text-slate-700 bg-emerald-50/30">
-                    <option value="10">Khối 10</option>
-                    <option value="11" selected>Khối 11</option>
-                    <option value="12">Khối 12</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Môn học</label>
-                  <select id="cfg-subject" onchange="this.dataset.userPicked='1'"
-                    class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-100 focus:border-emerald-400 focus:outline-none text-sm font-bold text-slate-700 bg-emerald-50/30">
-                    <option value="Toán học" selected>Toán học</option>
-                    <option value="Vật lý">Vật lý</option>
-                    <option value="Hóa học">Hóa học</option>
-                    <option value="Sinh học">Sinh học</option>
-                    <option value="Tiếng Anh">Tiếng Anh</option>
-                    <option value="Ngữ văn">Ngữ văn</option>
-                    <option value="Lịch sử">Lịch sử</option>
-                    <option value="Địa lý">Địa lý</option>
-                    <option value="Tin học">Tin học</option>
-                    <option value="GDKT & PL">GDKT & PL</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Thời gian (phút)</label>
-                  <input id="cfg-duration" type="number" min="1" max="300" value="45"
-                    class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-200 focus:border-amber-400 focus:outline-none text-sm font-bold text-slate-800 bg-amber-50/30" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Thang trọng số chấm điểm tự động</label>
-                <select id="cfg-scoring-mode"
-                  class="w-full px-3 py-2.5 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-700 bg-pink-50/20">
-                  <option value="moet" selected>Chuẩn Bộ GD&amp;ĐT (P1: 0.25đ • P2: 1.0đ • P3: 0.5đ — Quy thang 10)
-                  </option>
-                  <option value="equal">Chia đều theo tổng số câu hỏi (1 : 1 : 1)</option>
-                </select>
-              </div>
+            <!-- Summary Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              <span id="preview-count-p1"
+                class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700 border border-pink-200">Phần 1: 0 câu</span>
+              <span id="preview-count-p2"
+                class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Phần 2: 0
+                câu</span>
+              <span id="preview-count-p3"
+                class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Phần 3: 0
+                câu</span>
             </div>
           </div>
 
-          <!-- 4.3. Cấu hình bảo mật & Nâng cao -->
-          <div class="bg-white rounded-3xl border-2 border-amber-200 p-6 shadow-sm space-y-4">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                <i data-lucide="shield-alert" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <h3 class="text-base font-bold text-slate-800">3. Cấu Hình Bảo Mật & Nâng Cao</h3>
-                <p class="text-xs text-slate-500 font-medium">Chống gian lận, mật khẩu, đảo đề và tạo đề con</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Giới hạn số lượt làm</label>
-                <select id="cfg-max-attempts"
-                  class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-100 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-bold text-slate-700 bg-amber-50/20">
-                  <option value="1">1 lượt duy nhất (Kiểm tra)</option>
-                  <option value="2">Tối đa 2 lượt</option>
-                  <option value="3">Tối đa 3 lượt</option>
-                  <option value="0">Không giới hạn lượt làm</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu đề thi (Mã hóa SHA-256)</label>
-                <input id="cfg-password" type="password" autocomplete="new-password"
-                  placeholder="Để trống nếu không khóa"
-                  class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-100 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold text-slate-700 bg-amber-50/20" />
-                <label id="cfg-password-clear-wrap"
-                  class="hidden mt-1.5 items-center gap-1.5 text-[11px] font-bold text-rose-600 cursor-pointer">
-                  <input id="cfg-password-clear" type="checkbox" class="accent-rose-500 w-3.5 h-3.5 rounded" />
-                  <span>Gỡ bỏ mật khẩu bảo vệ hiện tại</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Checkboxes for Monitoring, Student Info, Shuffling, Sub-exams -->
-            <div class="space-y-2.5 pt-1 text-xs sm:text-sm font-semibold text-slate-700">
-              <label
-                class="flex items-center justify-between p-3 rounded-2xl bg-pink-50/60 border border-pink-200 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="eye" class="w-4 h-4 text-pink-500"></i>
-                  <span>Giám sát tự động chuyển Tab / Ẩn màn hình</span>
-                </span>
-                <input id="cfg-anticheat" type="checkbox" checked class="accent-pink-500 w-4 h-4 rounded" />
-              </label>
-
-              <label
-                class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
-                  <span>Yêu cầu nhập Họ & Tên, Lớp trước khi vào thi</span>
-                </span>
-                <input id="cfg-require-info" type="checkbox" checked class="accent-emerald-500 w-4 h-4 rounded" />
-              </label>
-
-              <label
-                class="flex items-center justify-between p-3 rounded-2xl bg-amber-50/60 border border-amber-200 cursor-pointer">
-                <span class="flex items-center gap-2">
-                  <i data-lucide="shuffle" class="w-4 h-4 text-amber-600"></i>
-                  <span>Đảo câu hỏi & Đảo thứ tự đáp án ngẫu nhiên</span>
-                </span>
-                <input id="cfg-shuffle" type="checkbox" checked class="accent-amber-500 w-4 h-4 rounded" />
-              </label>
-
-              <div class="p-3 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
-                <label class="flex items-center justify-between cursor-pointer">
-                  <span class="flex items-center gap-2">
-                    <i data-lucide="layers" class="w-4 h-4 text-purple-600"></i>
-                    <span>Tùy chọn tạo đề con (Sinh nhiều Mã đề tự động)</span>
-                  </span>
-                  <input id="cfg-subexam" type="checkbox" checked onchange="toggleSubExamConfig()"
-                    class="accent-purple-500 w-4 h-4 rounded" />
-                </label>
-                <div id="subexam-options" class="grid grid-cols-2 gap-2 pt-1">
-                  <div>
-                    <label class="text-[11px] text-purple-700 font-bold">Số lượng mã đề con:</label>
-                    <select id="cfg-subexam-count"
-                      class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-purple-200 bg-white text-xs font-bold text-slate-700">
-                      <option value="2">2 Mã đề (101, 102)</option>
-                      <option value="4" selected>4 Mã đề (101 - 104)</option>
-                      <option value="6">6 Mã đề (101 - 106)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="text-[11px] text-purple-700 font-bold">Số câu rút ngẫu nhiên:</label>
-                    <input id="cfg-subexam-limit" type="number" min="0" placeholder="0 = Lấy toàn bộ" value="0"
-                      class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-purple-200 bg-white text-xs font-bold text-slate-700" />
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div id="parser-live-preview" class="max-h-[460px] overflow-y-auto space-y-3 pr-1">
+            <!-- Populated live by JS Parser -->
           </div>
 
+          <div id="create-exam-error"
+            class="hidden p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-700 text-xs sm:text-sm font-bold flex items-start gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-500 shrink-0 mt-0.5"></i>
+            <span id="create-exam-error-text"></span>
+          </div>
         </div>
 
-        <!-- RIGHT COLUMN (7 cols): File Drag-Drop + Azota Textarea + Live Parser Preview -->
-        <div class="lg:col-span-7 space-y-6">
-
-          <!-- 4.4. Khung Kéo Thả Tải File Đa Định Dạng -->
-          <div class="bg-white rounded-3xl border-2 border-pink-200 p-6 shadow-sm space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
-                  <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h3 class="text-base font-bold text-slate-800">4. Tải File Đề Thi Lên Hệ Thống</h3>
-                  <p class="text-xs text-slate-500 font-medium">Hỗ trợ chọn 1 hoặc nhiều file: .docx, .xlsx, .csv, .pdf
-                    (có text), .tex, .txt &amp; Ảnh (.png/.jpg)</p>
-                </div>
-              </div>
-              <span id="upload-status-badge"
-                class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                Sẵn sàng nhận file ✨
-              </span>
-            </div>
-
-            <!-- Drag and Drop Zone -->
-            <div id="drop-zone" role="button" tabindex="0" ondragover="handleDragOver(event)"
-              ondragleave="handleDragLeave(event)" ondrop="handleFileDrop(event)"
-              onclick="document.getElementById('file-upload-input').click()"
-              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('file-upload-input').click();}"
-              class="cursor-pointer rounded-3xl border-2 border-dashed border-pink-300 bg-gradient-to-br from-pink-50/60 via-amber-50/40 to-emerald-50/60 hover:from-pink-100/70 hover:to-emerald-100/70 p-6 text-center transition-all duration-200 group">
-              <input id="file-upload-input" type="file" multiple
-                accept=".pdf,.docx,.xlsx,.xls,.csv,.azt,.tex,.txt,.png,.jpg,.jpeg,.webp"
-                onchange="handleFileSelect(event)" class="hidden" />
-              <div
-                class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-200 text-pink-500 mx-auto flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                <i data-lucide="file-up" class="w-7 h-7"></i>
-              </div>
-              <p class="mt-3 text-sm sm:text-base font-bold text-slate-700">
-                Kéo thả file đề thi vào đây hoặc <span class="text-pink-600 underline">nhấn để chọn file từ máy</span>
-              </p>
-              <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold">
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-pink-200 text-pink-700">.DOCX</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700">.XLSX /
-                  .CSV</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-amber-700">.PDF
-                  (Text)</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-purple-200 text-purple-700">.TXT /
-                  .MD</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-sky-200 text-sky-700">.TEX (LaTeX)</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-teal-200 text-teal-700">Ảnh minh họa
-                  (.PNG/.JPG)</span>
-              </div>
-            </div>
-
-            <!-- Khung Textarea định dạng chuẩn -->
-            <div class="space-y-2.5 pt-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
-                  <i data-lucide="code" class="w-4 h-4 text-pink-500"></i>
-                  <span>Nội dung văn bản đề thi (Định dạng chuẩn 3 phần):</span>
-                </label>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button id="btn-auto-format-raw" type="button"
-                    onclick="window.ExamAutoFormatter && window.ExamAutoFormatter.formatFromTextarea(true)"
-                    class="cursor-pointer px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tự chuẩn hóa đề thô
-                  </button>
-                  <button type="button" onclick="insertLatexSnippet()"
-                    class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="sigma" class="w-3.5 h-3.5"></i> + Công thức LaTeX
-                  </button>
-                  <button type="button" onclick="triggerInlineImageUpload()"
-                    class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> + Chèn ảnh minh họa
-                  </button>
-                  <input id="inline-img-input" type="file" accept="image/*" onchange="handleInlineImageInsert(event)"
-                    class="hidden" />
-                  <button type="button" onclick="clearAzotaEditor()"
-                    class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa trắng
-                  </button>
-                </div>
-              </div>
-
-              <textarea id="azota-textarea" rows="13" oninput="debouncedParseAndPreviewAzota()"
-                placeholder="Dán nội dung đề thi theo định dạng chuẩn vào đây (Phần 1: *A. B. C. D. | Phần 2: *a) b) *c) d) | Phần 3: Trả lời ngắn + ANSWER KEYS ở cuối)..."
-                class="w-full p-4 rounded-2xl border-2 border-pink-200 focus:border-pink-400 focus:outline-none font-mono text-xs sm:text-sm text-slate-800 bg-slate-50/70 leading-relaxed"></textarea>
-            </div>
-          </div>
-
-          <!-- 4.5. Trình Phân Tích Tự Động (Live Parser Preview) -->
-          <div class="bg-white rounded-3xl border-2 border-emerald-200 p-6 shadow-sm space-y-4">
-            <div
-              class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-100 pb-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                  <i data-lucide="cpu" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h3 class="text-base font-bold text-slate-800">5. Kết Quả Bóc Tách Tự Động (Xem Trước Trực Tiếp)</h3>
-                  <p class="text-xs text-slate-500 font-medium">Kiểm tra trực tiếp câu hỏi, đáp án `*` và công thức
-                    KaTeX</p>
-                </div>
-              </div>
-
-              <!-- Summary Pills -->
-              <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-                <span id="preview-count-p1"
-                  class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700 border border-pink-200">Phần 1: 0 câu</span>
-                <span id="preview-count-p2"
-                  class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Phần 2: 0
-                  câu</span>
-                <span id="preview-count-p3"
-                  class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Phần 3: 0
-                  câu</span>
-              </div>
-            </div>
-
-            <div id="parser-live-preview" class="max-h-[460px] overflow-y-auto space-y-3 pr-1">
-              <!-- Populated live by JS Parser -->
-            </div>
-
-            <div id="create-exam-error"
-              class="hidden p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-700 text-xs sm:text-sm font-bold flex items-start gap-2">
-              <i data-lucide="alert-circle" class="w-5 h-5 text-rose-500 shrink-0 mt-0.5"></i>
-              <span id="create-exam-error-text"></span>
-            </div>
-
-            <!-- Bottom Action Buttons for Quick Save & Start -->
-            <div class="pt-4 border-t border-emerald-100 flex flex-wrap items-center justify-end gap-3 relative z-10">
-              <button type="button" onclick="downloadCurrentCreatorNormalizedTxt()"
-                class="cursor-pointer px-4 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border-2 border-sky-200 font-bold text-xs sm:text-sm flex items-center gap-2">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>Tải bản đề đã chuẩn hóa</span>
-              </button>
-              <button type="button" onclick="saveCreatedExam(false)"
-                class="btn-3d btn-3d-emerald cursor-pointer px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i>
-                <span class="btn-save-exam-label">Lưu vào kho máy này</span>
-              </button>
-              <button type="button" onclick="saveCreatedExam(true)"
-                class="btn-3d btn-3d-pink cursor-pointer px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-xs sm:text-sm flex items-center gap-2">
-                <i data-lucide="play-circle" class="w-5 h-5"></i>
-                <span>Vào làm bài ngay ✨</span>
-              </button>
-            </div>
-          </div>
-
-        </div>
       </div>
     </section>
 
@@ -5687,6 +5783,102 @@ ANSWER KEYS
       </div>
     </div>
   </div>
+
+  <!-- Modal 2C: Thao Tác Nhanh Sau Khi Nạp File Đề Thi -->
+  <div id="modal-upload-actions" role="dialog" aria-modal="true" aria-hidden="true"
+    aria-labelledby="upload-action-modal-title"
+    onclick="if(event.target===this) closePostUploadActionModal(true)"
+    class="fixed inset-0 z-[78] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain">
+    <div
+      class="upload-action-modal-card modal-spring-pop rounded-3xl max-w-[calc(100vw-1.5rem)] sm:max-w-xl w-full mx-auto my-auto max-h-[88dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="w-11 h-11 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0 text-xl">
+            ✨
+          </div>
+          <div class="min-w-0">
+            <h3 id="upload-action-modal-title" class="text-base sm:text-lg font-extrabold leading-snug">
+              Đã nạp đề thi thành công
+            </h3>
+            <p id="upload-action-modal-file" class="uam-sub text-xs font-semibold truncate mt-0.5">
+              Tệp đã nạp
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closePostUploadActionModal(true)" aria-label="Đóng cửa sổ"
+          class="uam-close-btn cursor-pointer w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shrink-0 transition-colors">
+          ×
+        </button>
+      </div>
+
+      <div id="upload-action-modal-config" class="uam-config-strip rounded-2xl px-3.5 py-2.5 text-xs font-bold leading-relaxed">
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="uam-stat-card rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-pink-600">Phần I</div>
+          <div id="uam-count-p1" class="text-sm sm:text-base font-extrabold mt-0.5">0 câu</div>
+        </div>
+        <div class="uam-stat-card rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-emerald-600">Phần II</div>
+          <div id="uam-count-p2" class="text-sm sm:text-base font-extrabold mt-0.5">0 câu</div>
+        </div>
+        <div class="uam-stat-card rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-amber-600">Phần III</div>
+          <div id="uam-count-p3" class="text-sm sm:text-base font-extrabold mt-0.5">0 câu</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span id="uam-count-formulas" class="uam-pill px-2.5 py-1 rounded-full">∑ Công thức: 0</span>
+        <span id="uam-count-images" class="uam-pill px-2.5 py-1 rounded-full">🖼️ Hình ảnh: 0</span>
+        <span id="uam-essay-pill" class="uam-pill hidden px-2.5 py-1 rounded-full">✂️ Đã bỏ 0 mục Tự luận</span>
+      </div>
+
+      <div id="uam-missing-warning" class="uam-warn hidden rounded-2xl px-3.5 py-2.5 text-xs font-bold leading-relaxed">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-uam-download" type="button" onclick="handlePostUploadModalAction('download')"
+          class="cursor-pointer px-4 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 border-2 border-sky-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+          <span>Tải bản đề đã chuẩn hóa</span>
+        </button>
+
+        <button id="btn-uam-save" type="button" onclick="handlePostUploadModalAction('save')"
+          class="btn-3d btn-3d-emerald cursor-pointer px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+          <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
+          <span class="btn-save-exam-label">Lưu vào kho đề</span>
+        </button>
+
+        <button id="btn-uam-start" type="button" onclick="handlePostUploadModalAction('start')"
+          class="btn-3d btn-3d-pink cursor-pointer px-4 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+          <i data-lucide="play-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Vào làm bài ngay</span>
+        </button>
+
+        <button id="btn-uam-share" type="button" onclick="handlePostUploadModalAction('share')"
+          class="cursor-pointer px-4 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-2 border-indigo-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span>Lưu và lấy link + QR</span>
+        </button>
+      </div>
+
+      <div class="pt-1 border-t border-slate-200/70">
+        <button id="btn-uam-edit-config" type="button" onclick="closePostUploadActionModal(true)"
+          class="uam-btn-edit-config w-full cursor-pointer px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+          <span>⚙️ Chỉnh cấu hình &amp; Xem trước (Mục 2–5)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Reopen Post-Upload Action Modal Button (Bottom-Right) -->
+  <button id="btn-reopen-upload-actions" type="button" onclick="openPostUploadActionModal()"
+    class="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-40 hidden no-print cursor-pointer rounded-full px-4 py-2.5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white border-2 border-white/80 shadow-xl items-center gap-2 text-xs sm:text-sm font-extrabold max-w-[calc(100vw-1.5rem)] transition-all">
+    <span>⚡ Mở bảng Lưu / Vào thi / Lấy link</span>
+  </button>
 
   <!-- Cute Toast Notification -->
   <div id="cute-toast"
@@ -10628,166 +10820,6 @@ ANSWER KEYS
 
           // Ignore explanation / solution sections inside a block
           if (/^(?:L[ờo]i\s*gi[ảa]i|H[ưu][ớo]ng\s*d[ẫa]n\s*gi[ảa]i|Gi[ảa]i\s*th[ií]ch|HDG)\s*[:\.]/i.test(line)) {
-            inSolutionBlock = true;
-            return;
-          }
-
-          // Check explicit answer line like "Đáp án: B" or "Đáp số: 123"
-          const explicitAnsMatch = line.match(/^(?:Đ[aá]p\s*[aá]n(?:\s*đ[uú]ng)?|Đ[aá]p\s*s[oố]|Ch[oọ]n|Key)\s*[:\.\-]\s*(.+)$/i);
-          if (explicitAnsMatch) {
-            const ansVal = explicitAnsMatch[1].trim();
-            if (mcqOptions.length >= 2 && /^[A-D]\b/i.test(ansVal)) {
-              explicitKeyLabel = ansVal.charAt(0).toUpperCase();
-            } else if (mcqOptions.length === 0 && tfStatements.length === 0) {
-              inlineShortAnswer = ansVal;
-            }
-            inSolutionBlock = true;
-            return;
-          }
-
-          if (inSolutionBlock) return;
-
-          // Check inline multiple MCQ options on a single line e.g. "*A. <img...>   B. <img...>   C. ...   D. ..."
-          // Guard against Vietnamese prose like "Cho điểm A. Biết B. ..."
-          const inlineMcqMatches = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
-          const validInlinePositions = [];
-          inlineMcqMatches.forEach(m => {
-            const ws = m[1] || '';
-            const marker = m[2] || '';
-            const pos = m.index + ws.length;
-            const before = line.slice(0, pos);
-            const hasStar = marker.includes('*');
-            const isCleanBoundary = pos === 0 || ws.length >= 2 || ws.includes('\t') || !inlineProseGuardRe.test(before);
-            if (hasStar || isCleanBoundary) {
-              validInlinePositions.push(pos);
-            }
-          });
-
-          if (validInlinePositions.length >= 2) {
-            const firstOptChar = line.slice(validInlinePositions[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
-            if (firstOptChar === 'A' || firstOptChar === 'C' || mcqOptions.length > 0) {
-              const prefix = line.slice(0, validInlinePositions[0]).trim();
-              if (prefix && currentTarget === 'stem') stemLines.push(prefix);
-              for (let k = 0; k < validInlinePositions.length; k++) {
-                const startPos = validInlinePositions[k];
-                const endPos = k + 1 < validInlinePositions.length ? validInlinePositions[k + 1] : line.length;
-                const pTrim = line.slice(startPos, endPos).trim();
-                const mOpt = pTrim.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)]\s*(.*)$/);
-                if (mOpt) {
-                  const label = (mOpt[2] || mOpt[3] || mOpt[5] || 'A').toUpperCase();
-                  const isStar = Boolean(mOpt[1] || mOpt[4]);
-                  mcqOptions.push({
-                    label,
-                    text: (mOpt[6] || '').trim(),
-                    isCorrect: isStar,
-                    rawLines: [pTrim]
-                  });
-                  currentTarget = 'mcq';
-                }
-              }
-              return;
-            }
-          }
-
-          // Check single-line MCQ option (supports option containing ONLY an <img> or formula on next line)
-          const singleMcqMatch = line.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
-          if (singleMcqMatch) {
-            const label = (singleMcqMatch[2] || singleMcqMatch[3] || singleMcqMatch[5] || 'A').toUpperCase();
-            const isStar = Boolean(singleMcqMatch[1] || singleMcqMatch[4]);
-            mcqOptions.push({
-              label,
-              text: (singleMcqMatch[6] || '').trim(),
-              isCorrect: isStar,
-              rawLines: [line]
-            });
-            currentTarget = 'mcq';
-            return;
-          }
-
-          // Check inline Part 2 True/False statements (must start with a) to prevent splitting mid-sentence prose)
-          if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
-            const inlineTfCheck = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)])/g);
-            if (inlineTfCheck && inlineTfCheck.length >= 2) {
-              if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
-              const tfParts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)])/g);
-              tfParts.forEach(p => {
-                const pTrim = p.trim();
-                const mTf = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-                if (mTf) {
-                  const label = (mTf[2] || mTf[3] || mTf[5] || 'a').toLowerCase();
-                  const isStar = Boolean(mTf[1] || mTf[4]);
-                  tfStatements.push({
-                    label,
-                    text: (mTf[6] || '').trim(),
-                    isTrue: isStar,
-                    rawLines: [pTrim]
-                  });
-                  currentTarget = 'tf';
-                } else if (pTrim && currentTarget === 'stem') {
-                  stemLines.push(pTrim);
-                }
-              });
-              return;
-            }
-          }
-
-          // Check single-line Part 2 True/False statement: *a) / a) / *a. / a. / a*.
-          const tfMatch = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-          if (tfMatch) {
-            if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
-            const label = (tfMatch[2] || tfMatch[3] || tfMatch[5] || 'a').toLowerCase();
-            const isStar = Boolean(tfMatch[1] || tfMatch[4]);
-            tfStatements.push({
-              label,
-              text: (tfMatch[6] || '').trim(),
-              isTrue: isStar,
-              rawLines: [line]
-            });
-            currentTarget = 'tf';
-            return;
-          }
-
-          // Multi-line continuation appends to last parsed option/statement if active
-          if (currentTarget === 'mcq' && mcqOptions.length > 0) {
-            const lastOpt = mcqOptions[mcqOptions.length - 1];
-            lastOpt.text += (lastOpt.text ? ' ' : '') + line;
-            lastOpt.rawLines.push(line);
-          } else if (currentTarget === 'tf' && tfStatements.length > 0) {
-            const lastSt = tfStatements[tfStatements.length - 1];
-            lastSt.text += (lastSt.text ? ' ' : '') + line;
-            lastSt.rawLines.push(line);
-          } else {
-            stemLines.push(line);
-          }
-        });
-
-        flushOrphanCandidatesToStem();
-        const questionText = restoreInlineImgs(stemLines.join('\n').trim());
-        const qNumber = block.number || (idx + 1);
-
-        if (mcqOptions.length >= 2) {
-          mcqOptions.forEach(o => { o.text = restoreInlineImgs(o.text); });
-          if (explicitKeyLabel) {
-            mcqOptions.forEach(o => { o.isCorrect = (o.label === explicitKeyLabel); });
-          } else if (!mcqOptions.some(o => o.isCorrect) && answerKeysMap[qNumber] && /^[A-D]$/i.test(String(answerKeysMap[qNumber]).trim())) {
-            const mappedLbl = String(answerKeysMap[qNumber]).trim().toUpperCase();
-            mcqOptions.forEach(o => { o.isCorrect = (o.label === mappedLbl); });
-          }
-          const hasCorrectKey = mcqOptions.some(o => o.isCorrect);
-          if (!hasCorrectKey && mcqOptions.length > 0) {
-            mcqOptions[0].isCorrect = true;
-          }
-          parsedQuestions.push({
-            id: 'q_' + (idx + 1),
-            number: qNumber,
-            part: 1,
-            type: 'mcq',
-            text: questionText,
-            image: imageData,
-            options: mcqOptions.map(({ rawLines, ...rest }) => rest),
-            missingKey: !hasCorrectKey
-          });
-        } else if (tfStatements.length >= 2) {
           // Ensure unique labels a, b, c, d if duplicates occurred
           const seenLabels = new Set();
           const defaultLabels = ['a', 'b', 'c', 'd', 'e', 'f'];
@@ -11274,6 +11306,14 @@ ANSWER KEYS
       if (ta) ta.value = '';
       cancelEditExamMode(true);
       parseAndPreviewAzota();
+      if (typeof postUploadModalState !== 'undefined') {
+        postUploadModalState.hasLoadedFile = false;
+        postUploadModalState.fileNames = [];
+        postUploadModalState.autoFormatResult = null;
+      }
+      if (typeof updateReopenUploadActionsButton === 'function') {
+        updateReopenUploadActionsButton();
+      }
       showCuteToast('🧹 Đã xóa trắng khung soạn thảo!', '✨');
     }
 
@@ -11880,11 +11920,190 @@ ANSWER KEYS
         const labelText = loadedNames.length === 1 ? loadedNames[0] : `${loadedNames.length} tệp`;
         badge.textContent = `✅ Đã nạp ${labelText} (${currentParsedQuestions.length} câu)`;
         showCuteToast(`📄 Đã đọc thành công ${labelText} (${currentParsedQuestions.length} câu)!`, '🎉');
-        if (lastAutoFormatResult && window.ExamAutoFormatter && typeof window.ExamAutoFormatter.openSummaryModal === 'function') {
-          window.ExamAutoFormatter.openSummaryModal(lastAutoFormatResult);
-        }
+        openPostUploadActionModal({
+          fileNames: loadedNames,
+          autoFormatResult: lastAutoFormatResult
+        });
       } else {
         badge.textContent = '⚠️ Chưa nạp được tệp nào';
+      }
+    }
+
+    const postUploadModalState = {
+      hasLoadedFile: false,
+      fileNames: [],
+      autoFormatResult: null,
+      lastFocus: null
+    };
+
+    function computePostUploadStats() {
+      const list = Array.isArray(currentParsedQuestions) ? currentParsedQuestions : [];
+      const p1 = list.filter(q => Number(q.part) === 1).length;
+      const p2 = list.filter(q => Number(q.part) === 2).length;
+      const p3 = list.filter(q => Number(q.part) === 3).length;
+      const autoStats = postUploadModalState.autoFormatResult && postUploadModalState.autoFormatResult.stats
+        ? postUploadModalState.autoFormatResult.stats
+        : null;
+
+      let formulaCount = autoStats && typeof autoStats.formulaCount === 'number' ? autoStats.formulaCount : 0;
+      let imageCount = autoStats && typeof autoStats.imageCount === 'number' ? autoStats.imageCount : 0;
+      if (!autoStats) {
+        const mathRe = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g;
+        const imgRe = /\[IMG:[^\]]+\]/g;
+        list.forEach(q => {
+          const texts = [
+            q.text || '',
+            ...(Array.isArray(q.options) ? q.options.map(o => o?.text || '') : []),
+            ...(Array.isArray(q.statements) ? q.statements.map(s => s?.text || '') : []),
+            q.shortAnswer || ''
+          ];
+          texts.forEach(t => {
+            const m = String(t).match(mathRe);
+            if (m) formulaCount += m.length;
+            const im = String(t).match(imgRe);
+            if (im) imageCount += im.length;
+          });
+          if (q.image) imageCount += 1;
+        });
+      }
+
+      const missingCount = list.filter(q =>
+        (Number(q.part) === 1 && q.missingKey) ||
+        (Number(q.part) === 3 && !String(q.shortAnswer || '').trim())
+      ).length;
+      const essayRemovedCount = autoStats && typeof autoStats.essayRemovedCount === 'number'
+        ? autoStats.essayRemovedCount
+        : (typeof essaySectionsRemovedCount === 'number' ? essaySectionsRemovedCount : 0);
+
+      return { total: list.length, p1, p2, p3, formulaCount, imageCount, missingCount, essayRemovedCount };
+    }
+
+    function updateReopenUploadActionsButton(activeTabName) {
+      const btn = document.getElementById('btn-reopen-upload-actions');
+      if (!btn) return;
+      const tabCreate = document.getElementById('tab-create');
+      const isCreateActive = activeTabName
+        ? activeTabName === 'create'
+        : Boolean(tabCreate && !tabCreate.classList.contains('hidden'));
+      const modal = document.getElementById('modal-upload-actions');
+      const isModalOpen = Boolean(modal && !modal.classList.contains('hidden'));
+      const ta = document.getElementById('azota-textarea');
+      const hasText = Boolean(ta && ta.value.trim());
+      const shouldShow = isCreateActive && !isModalOpen && Boolean(postUploadModalState.hasLoadedFile) && hasText;
+      btn.classList.toggle('hidden', !shouldShow);
+      btn.classList.toggle('inline-flex', shouldShow);
+    }
+
+    function openPostUploadActionModal(meta) {
+      if (meta && typeof meta === 'object') {
+        postUploadModalState.fileNames = Array.isArray(meta.fileNames) ? meta.fileNames : [];
+        postUploadModalState.autoFormatResult = meta.autoFormatResult || null;
+        postUploadModalState.hasLoadedFile = true;
+      }
+
+      if (!Array.isArray(currentParsedQuestions) || currentParsedQuestions.length === 0) {
+        const ta = document.getElementById('azota-textarea');
+        if (ta && ta.value.trim()) {
+          parseAndPreviewAzota();
+        }
+      }
+
+      const stats = computePostUploadStats();
+      const titleEl = document.getElementById('upload-action-modal-title');
+      const fileEl = document.getElementById('upload-action-modal-file');
+      const cfgEl = document.getElementById('upload-action-modal-config');
+      const p1El = document.getElementById('uam-count-p1');
+      const p2El = document.getElementById('uam-count-p2');
+      const p3El = document.getElementById('uam-count-p3');
+      const fEl = document.getElementById('uam-count-formulas');
+      const iEl = document.getElementById('uam-count-images');
+      const eEl = document.getElementById('uam-essay-pill');
+      const wEl = document.getElementById('uam-missing-warning');
+
+      if (titleEl) {
+        titleEl.textContent = stats.total > 0
+          ? `Đã nạp đề thi (${stats.total} câu)`
+          : 'Đã nạp tệp đề thi';
+      }
+      if (fileEl) {
+        const names = postUploadModalState.fileNames;
+        fileEl.textContent = names.length > 0
+          ? `Tệp: ${names.join(', ')}`
+          : 'Nguồn: Nội dung đề thi hiện tại';
+      }
+      if (cfgEl) {
+        const curTitle = (document.getElementById('cfg-title')?.value || '').trim() || 'Đề Ôn Thi Mới';
+        const curGrade = document.getElementById('cfg-grade')?.value || '11';
+        const curSubject = document.getElementById('cfg-subject')?.value || 'Toán học';
+        const curDur = Math.max(1, parseInt(document.getElementById('cfg-duration')?.value, 10) || 45);
+        const modeLabel = currentEditingMode === 'practice' ? '🌱 Tự luyện' : '🎯 Kiểm tra';
+        cfgEl.textContent = `📌 ${curTitle} • ${modeLabel} • Khối ${curGrade} • ${curSubject} • ⏱️ ${curDur} phút`;
+      }
+      if (p1El) p1El.textContent = `${stats.p1} câu`;
+      if (p2El) p2El.textContent = `${stats.p2} câu`;
+      if (p3El) p3El.textContent = `${stats.p3} câu`;
+      if (fEl) fEl.textContent = `∑ Công thức: ${stats.formulaCount}`;
+      if (iEl) iEl.textContent = `🖼️ Hình ảnh: ${stats.imageCount}`;
+      if (eEl) {
+        eEl.textContent = `✂️ Đã bỏ ${stats.essayRemovedCount} mục Tự luận`;
+        eEl.classList.toggle('hidden', stats.essayRemovedCount <= 0);
+      }
+      if (wEl) {
+        if (stats.missingCount > 0) {
+          wEl.textContent = `⚠️ Có ${stats.missingCount} câu chưa nhận diện được đáp án chuẩn trong file gốc. Bạn vẫn có thể lưu/vào thi hoặc bấm "Chỉnh cấu hình & Xem trước" để kiểm tra.`;
+          wEl.classList.remove('hidden');
+        } else {
+          wEl.classList.add('hidden');
+        }
+      }
+
+      postUploadModalState.lastFocus = document.activeElement || null;
+      const modalEl = showModalElement('modal-upload-actions');
+      updateReopenUploadActionsButton();
+      if (modalEl) {
+        refreshIconsAndMath(modalEl);
+        const startBtn = document.getElementById('btn-uam-start');
+        if (startBtn && typeof startBtn.focus === 'function') {
+          setTimeout(() => {
+            try { startBtn.focus(); } catch (e) { }
+          }, 20);
+        }
+      }
+    }
+
+    function closePostUploadActionModal(showReopen = true) {
+      const modal = document.getElementById('modal-upload-actions');
+      const wasOpen = Boolean(modal && !modal.classList.contains('hidden'));
+      hideModalElement('modal-upload-actions');
+      if (!showReopen) {
+        postUploadModalState.hasLoadedFile = false;
+      }
+      updateReopenUploadActionsButton();
+      const lastFocus = postUploadModalState.lastFocus;
+      postUploadModalState.lastFocus = null;
+      if (wasOpen && showReopen && lastFocus && typeof lastFocus.focus === 'function' && document.body.contains(lastFocus)) {
+        try { lastFocus.focus(); } catch (e) { }
+      }
+    }
+
+    function handlePostUploadModalAction(action) {
+      if (action === 'download') {
+        downloadCurrentCreatorNormalizedTxt();
+        return;
+      }
+      if (action === 'save') {
+        closePostUploadActionModal(false);
+        saveCreatedExam(false);
+        return;
+      }
+      if (action === 'start') {
+        closePostUploadActionModal(false);
+        saveCreatedExam(true);
+        return;
+      }
+      if (action === 'share') {
+        closePostUploadActionModal(false);
+        saveCreatedExam(false);
       }
     }
 
@@ -15043,6 +15262,9 @@ ANSWER KEYS
 
       const targetSec = document.getElementById('tab-' + tabName);
       if (targetSec) targetSec.classList.remove('hidden');
+      if (typeof updateReopenUploadActionsButton === 'function') {
+        updateReopenUploadActionsButton(tabName);
+      }
 
       // Hide top site navbar while inside exam room to eliminate dual sticky overlap
       const mainHeader = document.getElementById('main-site-header');
@@ -15251,6 +15473,11 @@ ANSWER KEYS
           window.ExamConfigEditor.close();
           return;
         }
+        const uploadModalEl = document.getElementById('modal-upload-actions');
+        if (uploadModalEl && !uploadModalEl.classList.contains('hidden')) {
+          closePostUploadActionModal(true);
+          return;
+        }
         const deleteModalEl = document.getElementById('modal-delete-exam');
         if (deleteModalEl && !deleteModalEl.classList.contains('hidden')) {
           closeDeleteExamModal();
@@ -15290,6 +15517,7 @@ ANSWER KEYS
           hideModalElement('modal-start-exam');
           hideModalElement('modal-submit-confirm');
           hideModalElement('modal-delete-exam');
+          hideModalElement('modal-upload-actions');
           hideModalElement('modal-legal-privacy');
           hideModalElement('modal-image-zoom');
         } catch (e) { }
@@ -15392,6 +15620,10 @@ ANSWER KEYS
       closeDeleteExamModal,
       confirmDeleteExam,
       deleteExamById,
+      openPostUploadActionModal,
+      closePostUploadActionModal,
+      handlePostUploadModalAction,
+      updateReopenUploadActionsButton,
       showCuteToast,
       refreshIconsAndMath,
       getPendingStartExamId: () => (pendingStartExam ? pendingStartExam.id : ''),
