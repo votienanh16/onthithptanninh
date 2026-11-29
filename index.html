@@ -10820,6 +10820,166 @@ ANSWER KEYS
 
           // Ignore explanation / solution sections inside a block
           if (/^(?:L[ờo]i\s*gi[ảa]i|H[ưu][ớo]ng\s*d[ẫa]n\s*gi[ảa]i|Gi[ảa]i\s*th[ií]ch|HDG)\s*[:\.]/i.test(line)) {
+            inSolutionBlock = true;
+            return;
+          }
+
+          // Check explicit answer line like "Đáp án: B" or "Đáp số: 123"
+          const explicitAnsMatch = line.match(/^(?:Đ[aá]p\s*[aá]n(?:\s*đ[uú]ng)?|Đ[aá]p\s*s[oố]|Ch[oọ]n|Key)\s*[:\.\-]\s*(.+)$/i);
+          if (explicitAnsMatch) {
+            const ansVal = explicitAnsMatch[1].trim();
+            if (mcqOptions.length >= 2 && /^[A-D]\b/i.test(ansVal)) {
+              explicitKeyLabel = ansVal.charAt(0).toUpperCase();
+            } else if (mcqOptions.length === 0 && tfStatements.length === 0) {
+              inlineShortAnswer = ansVal;
+            }
+            inSolutionBlock = true;
+            return;
+          }
+
+          if (inSolutionBlock) return;
+
+          // Check inline multiple MCQ options on a single line e.g. "*A. <img...>   B. <img...>   C. ...   D. ..."
+          // Guard against Vietnamese prose like "Cho điểm A. Biết B. ..."
+          const inlineMcqMatches = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+          const validInlinePositions = [];
+          inlineMcqMatches.forEach(m => {
+            const ws = m[1] || '';
+            const marker = m[2] || '';
+            const pos = m.index + ws.length;
+            const before = line.slice(0, pos);
+            const hasStar = marker.includes('*');
+            const isCleanBoundary = pos === 0 || ws.length >= 2 || ws.includes('\t') || !inlineProseGuardRe.test(before);
+            if (hasStar || isCleanBoundary) {
+              validInlinePositions.push(pos);
+            }
+          });
+
+          if (validInlinePositions.length >= 2) {
+            const firstOptChar = line.slice(validInlinePositions[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
+            if (firstOptChar === 'A' || firstOptChar === 'C' || mcqOptions.length > 0) {
+              const prefix = line.slice(0, validInlinePositions[0]).trim();
+              if (prefix && currentTarget === 'stem') stemLines.push(prefix);
+              for (let k = 0; k < validInlinePositions.length; k++) {
+                const startPos = validInlinePositions[k];
+                const endPos = k + 1 < validInlinePositions.length ? validInlinePositions[k + 1] : line.length;
+                const pTrim = line.slice(startPos, endPos).trim();
+                const mOpt = pTrim.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)]\s*(.*)$/);
+                if (mOpt) {
+                  const label = (mOpt[2] || mOpt[3] || mOpt[5] || 'A').toUpperCase();
+                  const isStar = Boolean(mOpt[1] || mOpt[4]);
+                  mcqOptions.push({
+                    label,
+                    text: (mOpt[6] || '').trim(),
+                    isCorrect: isStar,
+                    rawLines: [pTrim]
+                  });
+                  currentTarget = 'mcq';
+                }
+              }
+              return;
+            }
+          }
+
+          // Check single-line MCQ option (supports option containing ONLY an <img> or formula on next line)
+          const singleMcqMatch = line.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
+          if (singleMcqMatch) {
+            const label = (singleMcqMatch[2] || singleMcqMatch[3] || singleMcqMatch[5] || 'A').toUpperCase();
+            const isStar = Boolean(singleMcqMatch[1] || singleMcqMatch[4]);
+            mcqOptions.push({
+              label,
+              text: (singleMcqMatch[6] || '').trim(),
+              isCorrect: isStar,
+              rawLines: [line]
+            });
+            currentTarget = 'mcq';
+            return;
+          }
+
+          // Check inline Part 2 True/False statements (must start with a) to prevent splitting mid-sentence prose)
+          if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
+            const inlineTfCheck = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)])/g);
+            if (inlineTfCheck && inlineTfCheck.length >= 2) {
+              if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
+              const tfParts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)])/g);
+              tfParts.forEach(p => {
+                const pTrim = p.trim();
+                const mTf = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+                if (mTf) {
+                  const label = (mTf[2] || mTf[3] || mTf[5] || 'a').toLowerCase();
+                  const isStar = Boolean(mTf[1] || mTf[4]);
+                  tfStatements.push({
+                    label,
+                    text: (mTf[6] || '').trim(),
+                    isTrue: isStar,
+                    rawLines: [pTrim]
+                  });
+                  currentTarget = 'tf';
+                } else if (pTrim && currentTarget === 'stem') {
+                  stemLines.push(pTrim);
+                }
+              });
+              return;
+            }
+          }
+
+          // Check single-line Part 2 True/False statement: *a) / a) / *a. / a. / a*.
+          const tfMatch = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+          if (tfMatch) {
+            if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
+            const label = (tfMatch[2] || tfMatch[3] || tfMatch[5] || 'a').toLowerCase();
+            const isStar = Boolean(tfMatch[1] || tfMatch[4]);
+            tfStatements.push({
+              label,
+              text: (tfMatch[6] || '').trim(),
+              isTrue: isStar,
+              rawLines: [line]
+            });
+            currentTarget = 'tf';
+            return;
+          }
+
+          // Multi-line continuation appends to last parsed option/statement if active
+          if (currentTarget === 'mcq' && mcqOptions.length > 0) {
+            const lastOpt = mcqOptions[mcqOptions.length - 1];
+            lastOpt.text += (lastOpt.text ? ' ' : '') + line;
+            lastOpt.rawLines.push(line);
+          } else if (currentTarget === 'tf' && tfStatements.length > 0) {
+            const lastSt = tfStatements[tfStatements.length - 1];
+            lastSt.text += (lastSt.text ? ' ' : '') + line;
+            lastSt.rawLines.push(line);
+          } else {
+            stemLines.push(line);
+          }
+        });
+
+        flushOrphanCandidatesToStem();
+        const questionText = restoreInlineImgs(stemLines.join('\n').trim());
+        const qNumber = block.number || (idx + 1);
+
+        if (mcqOptions.length >= 2) {
+          mcqOptions.forEach(o => { o.text = restoreInlineImgs(o.text); });
+          if (explicitKeyLabel) {
+            mcqOptions.forEach(o => { o.isCorrect = (o.label === explicitKeyLabel); });
+          } else if (!mcqOptions.some(o => o.isCorrect) && answerKeysMap[qNumber] && /^[A-D]$/i.test(String(answerKeysMap[qNumber]).trim())) {
+            const mappedLbl = String(answerKeysMap[qNumber]).trim().toUpperCase();
+            mcqOptions.forEach(o => { o.isCorrect = (o.label === mappedLbl); });
+          }
+          const hasCorrectKey = mcqOptions.some(o => o.isCorrect);
+          if (!hasCorrectKey && mcqOptions.length > 0) {
+            mcqOptions[0].isCorrect = true;
+          }
+          parsedQuestions.push({
+            id: 'q_' + (idx + 1),
+            number: qNumber,
+            part: 1,
+            type: 'mcq',
+            text: questionText,
+            image: imageData,
+            options: mcqOptions.map(({ rawLines, ...rest }) => rest),
+            missingKey: !hasCorrectKey
+          });
+        } else if (tfStatements.length >= 2) {
           // Ensure unique labels a, b, c, d if duplicates occurred
           const seenLabels = new Set();
           const defaultLabels = ['a', 'b', 'c', 'd', 'e', 'f'];
