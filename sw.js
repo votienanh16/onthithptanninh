@@ -3,7 +3,7 @@
 // - Automatic purge of old CACHE_VERSION buckets during activate + clients.claim().
 // - Cache-First for external CDN libraries (KaTeX, Mammoth, SheetJS, PDF.js, Chart.js, DOMPurify, Tailwind, Lucide, Fonts).
 
-const CACHE_VERSION = 'v2026-11-28-01';
+const CACHE_VERSION = 'v2026-11-28-02';
 const APP_CACHE = `anninh-edutech-app-${CACHE_VERSION}`;
 const CDN_CACHE = `anninh-edutech-cdn-${CACHE_VERSION}`;
 const KEEP_CACHES = new Set([APP_CACHE, CDN_CACHE]);
@@ -32,10 +32,12 @@ const AVATAR_PRECACHE_URLS = [
   '/assets/avatars/bill-gates.jpg',
   '/assets/avatars/charles-darwin.jpg',
   '/assets/avatars/chu-van-an.jpg',
+  '/assets/avatars/dang-thuy-tram.jpg',
   '/assets/avatars/galileo-galilei.jpg',
   '/assets/avatars/henry-ford.jpg',
   '/assets/avatars/ho-chi-minh.jpg',
   '/assets/avatars/isaac-newton.jpg',
+  '/assets/avatars/le-quy-don.jpg',
   '/assets/avatars/leonardo-da-vinci.jpg',
   '/assets/avatars/mahatma-gandhi.jpg',
   '/assets/avatars/marie-curie.jpg',
