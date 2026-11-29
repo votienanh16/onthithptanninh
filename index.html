@@ -5671,7 +5671,8 @@ ANSWER KEYS
         Xác nhận xóa đề thi
       </h3>
       <p id="delete-exam-modal-desc" class="text-sm font-semibold leading-relaxed">
-        Bạn có chắc muốn xóa đề "<strong id="delete-exam-modal-name" class="font-extrabold break-words"></strong>"? Thao tác này không thể hoàn tác.
+        Bạn có chắc muốn xóa đề "<strong id="delete-exam-modal-name" class="font-extrabold break-words"></strong>"? Thao
+        tác này không thể hoàn tác.
       </p>
       <div class="flex items-center justify-center gap-3 pt-2">
         <button id="btn-delete-exam-cancel" type="button" onclick="closeDeleteExamModal()"
@@ -5713,12 +5714,16 @@ ANSWER KEYS
         <div id="motivation-avatar-wrap" data-category="science"
           class="motivation-icon-badge shrink-0 select-none flex items-center justify-center">
           <img id="motivation-alert-avatar" src="assets/avatars/albert-einstein.jpg" alt="Albert Einstein" width="48"
-            height="48" decoding="async" class="motivation-avatar motivation-avatar-img" onerror="handleMotivationAvatarError(this)" />
+            height="48" decoding="async" class="motivation-avatar motivation-avatar-img"
+            onerror="handleMotivationAvatarError(this)" />
           <span id="motivation-alert-initials" class="motivation-avatar-initials hidden" aria-hidden="true">AE</span>
-          <span id="motivation-alert-flag" class="motivation-avatar-flag hidden" role="img" aria-label="Quốc kỳ Việt Nam">
-            <svg viewBox="0 0 44 44" width="48" height="48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <span id="motivation-alert-flag" class="motivation-avatar-flag hidden" role="img"
+            aria-label="Quốc kỳ Việt Nam">
+            <svg viewBox="0 0 44 44" width="48" height="48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+              focusable="false">
               <rect width="44" height="44" fill="#DA251D" />
-              <polygon fill="#FFFF00" points="22,10 24.694,18.292 33.413,18.292 26.359,23.416 29.053,31.708 22,26.584 14.947,31.708 17.641,23.416 10.587,18.292 19.306,18.292" />
+              <polygon fill="#FFFF00"
+                points="22,10 24.694,18.292 33.413,18.292 26.359,23.416 29.053,31.708 22,26.584 14.947,31.708 17.641,23.416 10.587,18.292 19.306,18.292" />
             </svg>
           </span>
         </div>
@@ -6542,7 +6547,7 @@ ANSWER KEYS
       wrongVaultList = [];
       const taEl = document.getElementById('azota-textarea');
       if (taEl) taEl.value = '';
-      studyStreakState = { count: 0, lastDate: '', historyDates: [], userCheckedIn: false };
+      studyStreakState = { count: 0, lastVisitDate: '', lastDate: '', historyDates: [], userCheckedIn: false, integritySeal: '' };
       flashcardStatuses = {};
       flashcardDeck = [];
       flashcardCurrentIndex = 0;
@@ -6792,7 +6797,7 @@ ANSWER KEYS
     let essaySectionsRemovedCount = 0;
     let wrongVaultList = [];
     let vaultRadarChartInstance = null;
-    let studyStreakState = { count: 0, lastDate: '', historyDates: [], userCheckedIn: false };
+    let studyStreakState = { count: 0, lastVisitDate: '', lastDate: '', historyDates: [], userCheckedIn: false, integritySeal: '' };
     let flashcardStatuses = {};
     let flashcardDeck = [];
     let flashcardCurrentIndex = 0;
@@ -8225,14 +8230,34 @@ ANSWER KEYS
     // 14B. 5 TÍNH NĂNG EDTECH NÂNG CAO (VAULT, FLASHCARD, PNG, SPEEDRUN, STREAK & POMODORO)
     // ---------------------------------------------------------------------
     function getLocalYMD(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
+      const target = (dateObj instanceof Date && !Number.isNaN(dateObj.getTime())) ? dateObj : new Date();
+      const y = target.getFullYear();
+      const m = String(target.getMonth() + 1).padStart(2, '0');
+      const d = String(target.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
 
-    function getOffsetYMD(daysOffset) {
-      const d = new Date();
+    function parseLocalYMD(ymdStr) {
+      if (typeof ymdStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymdStr)) return null;
+      const [yStr, mStr, dStr] = ymdStr.split('-');
+      const y = Number(yStr);
+      const m = Number(mStr);
+      const d = Number(dStr);
+      const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+      if (dt.getFullYear() !== y || dt.getMonth() + 1 !== m || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function diffLocalYMD(fromYMD, toYMD) {
+      const fromDate = parseLocalYMD(fromYMD);
+      const toDate = parseLocalYMD(toYMD);
+      if (!fromDate || !toDate) return NaN;
+      return Math.round((toDate.getTime() - fromDate.getTime()) / 86400000);
+    }
+
+    function getOffsetYMD(daysOffset, baseDate = new Date()) {
+      const src = (baseDate instanceof Date && !Number.isNaN(baseDate.getTime())) ? baseDate : new Date();
+      const d = new Date(src.getFullYear(), src.getMonth(), src.getDate(), 12, 0, 0, 0);
       d.setDate(d.getDate() + daysOffset);
       return getLocalYMD(d);
     }
@@ -8262,6 +8287,8 @@ ANSWER KEYS
       hideCuteToast,
       showCuteToast,
       getLocalYMD,
+      parseLocalYMD,
+      diffLocalYMD,
       getOffsetYMD
     });
 
@@ -10750,89 +10777,59 @@ ANSWER KEYS
           if (!hasCorrectKey && mcqOptions.length > 0) {
             mcqOptions[0].isCorrect = true;
           }
-          parsedQuestions.push({
-            id: 'q_' + (idx + 1),
-            number: qNumber,
-            part: 1,
-            type: 'mcq',
-            text: questionText,
-            image: imageData,
-            options: mcqOptions.map(({ rawLines, ...rest }) => rest),
-            missingKey: !hasCorrectKey
-          });
-        } else if (tfStatements.length >= 2) {
-          // Ensure unique labels a, b, c, d if duplicates occurred
-          const seenLabels = new Set();
-          const defaultLabels = ['a', 'b', 'c', 'd', 'e', 'f'];
-          tfStatements.forEach((st, stIdx) => {
-            st.text = restoreInlineImgs(st.text);
-            if (seenLabels.has(st.label)) {
-              st.label = defaultLabels[stIdx] || String(stIdx + 1);
-            }
-            seenLabels.add(st.label);
-          });
-          parsedQuestions.push({
-            id: 'q_' + (idx + 1),
-            number: qNumber,
-            part: 2,
-            type: 'tf',
-            text: questionText,
-            image: imageData,
-            statements: tfStatements.map(({ rawLines, ...rest }) => rest)
-          });
-        } else if (questionText || imageData) {
-          // Part 3: Short answer (Strictly automatic grading)
-          parsedQuestions.push({
-            id: 'q_' + (idx + 1),
-            number: qNumber,
-            part: 3,
-            type: 'short',
-            text: questionText,
-            image: imageData,
-            shortAnswer: restoreInlineImgs(inlineShortAnswer)
-          });
-        }
+    } else if (questionText || imageData) {
+      // Part 3: Short answer (Strictly automatic grading)
+      parsedQuestions.push({
+        id: 'q_' + (idx + 1),
+        number: qNumber,
+        part: 3,
+        type: 'short',
+        text: questionText,
+        image: imageData,
+        shortAnswer: restoreInlineImgs(inlineShortAnswer)
+      });
+    }
       });
 
-      // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely
-      const isPart1KeyVal = (v) => /^[A-D]$/i.test(String(v ?? '').trim());
-      const isPart2KeyVal = (v) => /^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(String(v ?? '').trim());
-      const isShortAnswerKeyVal = (v) => {
-        const s = String(v ?? '').trim();
-        return s !== '' && !isPart1KeyVal(s) && !isPart2KeyVal(s);
-      };
+    // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely
+    const isPart1KeyVal = (v) => /^[A-D]$/i.test(String(v ?? '').trim());
+    const isPart2KeyVal = (v) => /^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(String(v ?? '').trim());
+    const isShortAnswerKeyVal = (v) => {
+      const s = String(v ?? '').trim();
+      return s !== '' && !isPart1KeyVal(s) && !isPart2KeyVal(s);
+    };
 
-      const part3List = parsedQuestions.filter(q => q.part === 3);
-      const part3Nums = new Set(part3List.map(q => q.number));
-      const numericKeysSeq = answerKeysSequential.filter(k => isShortAnswerKeyVal(k.val));
-      const isRelativeKeyScheme =
-        part3List.length > 0 &&
-        numericKeysSeq.length > 0 &&
-        (
-          (numericKeysSeq[0].keyNum === 1 && !part3Nums.has(1)) ||
-          numericKeysSeq.every((k, i) => k.keyNum === i + 1 && !part3Nums.has(1))
-        );
-      const hasAnyAbsOverlap = numericKeysSeq.some(k => part3Nums.has(k.keyNum));
+    const part3List = parsedQuestions.filter(q => q.part === 3);
+    const part3Nums = new Set(part3List.map(q => q.number));
+    const numericKeysSeq = answerKeysSequential.filter(k => isShortAnswerKeyVal(k.val));
+    const isRelativeKeyScheme =
+      part3List.length > 0 &&
+      numericKeysSeq.length > 0 &&
+      (
+        (numericKeysSeq[0].keyNum === 1 && !part3Nums.has(1)) ||
+        numericKeysSeq.every((k, i) => k.keyNum === i + 1 && !part3Nums.has(1))
+      );
+    const hasAnyAbsOverlap = numericKeysSeq.some(k => part3Nums.has(k.keyNum));
 
-      part3List.forEach((q, idxInPart3) => {
-        if (q.shortAnswer && String(q.shortAnswer).trim() !== '') return;
-        const relativeIndex = idxInPart3 + 1;
-        if (isRelativeKeyScheme) {
-          if (answerKeysMap[relativeIndex] !== undefined && isShortAnswerKeyVal(answerKeysMap[relativeIndex])) {
-            q.shortAnswer = String(answerKeysMap[relativeIndex]);
-          } else if (numericKeysSeq[idxInPart3]) {
-            q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
-          }
-        } else {
-          if (answerKeysMap[q.number] !== undefined && isShortAnswerKeyVal(answerKeysMap[q.number])) {
-            q.shortAnswer = String(answerKeysMap[q.number]);
-          } else if (!hasAnyAbsOverlap && numericKeysSeq[idxInPart3]) {
-            q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
-          }
+    part3List.forEach((q, idxInPart3) => {
+      if (q.shortAnswer && String(q.shortAnswer).trim() !== '') return;
+      const relativeIndex = idxInPart3 + 1;
+      if (isRelativeKeyScheme) {
+        if (answerKeysMap[relativeIndex] !== undefined && isShortAnswerKeyVal(answerKeysMap[relativeIndex])) {
+          q.shortAnswer = String(answerKeysMap[relativeIndex]);
+        } else if (numericKeysSeq[idxInPart3]) {
+          q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
         }
-      });
+      } else {
+        if (answerKeysMap[q.number] !== undefined && isShortAnswerKeyVal(answerKeysMap[q.number])) {
+          q.shortAnswer = String(answerKeysMap[q.number]);
+        } else if (!hasAnyAbsOverlap && numericKeysSeq[idxInPart3]) {
+          q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
+        }
+      }
+    });
 
-      return parsedQuestions;
+    return parsedQuestions;
     }
 
     function updateOnlineSyncBadge() {
@@ -12441,15 +12438,22 @@ ANSWER KEYS
                 ...(Array.isArray(studyStreakState.historyDates) ? studyStreakState.historyDates : []),
                 ...(Array.isArray(parsed.studyStreak.historyDates) ? parsed.studyStreak.historyDates : [])
               ])].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).sort().slice(-14);
-              studyStreakState = {
+              const curLast = String(studyStreakState.lastVisitDate || studyStreakState.lastDate || '');
+              const incLast = String(parsed.studyStreak.lastVisitDate || parsed.studyStreak.lastDate || '');
+              const mergedLast = incLast > curLast ? incLast : curLast;
+              const mergedState = {
                 count: Math.max(Number(studyStreakState.count) || 0, Number(parsed.studyStreak.count) || 0),
-                lastDate: String(parsed.studyStreak.lastDate || '') > String(studyStreakState.lastDate || '')
-                  ? String(parsed.studyStreak.lastDate)
-                  : String(studyStreakState.lastDate || ''),
+                lastVisitDate: mergedLast,
+                lastDate: mergedLast,
                 historyDates: mergedDates,
                 userCheckedIn: Boolean(studyStreakState.userCheckedIn || parsed.studyStreak.userCheckedIn)
               };
-              safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(studyStreakState));
+              if (typeof persistStudyStreakState === 'function') {
+                persistStudyStreakState(mergedState);
+              } else {
+                studyStreakState = mergedState;
+                safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(studyStreakState));
+              }
               importedStreak = true;
             }
             if (Number.isFinite(Number(parsed.speedrunHighScore))) {
@@ -14528,63 +14532,164 @@ ANSWER KEYS
     }
 
     // --- Feature 5: Study Streak & Collapsible Pomodoro Timer ---
+    function normalizeStudyStreakHistory(historyDates) {
+      if (!Array.isArray(historyDates)) return [];
+      return [...new Set(
+        historyDates
+          .map(d => String(d || '').trim())
+          .filter(d => Boolean(parseLocalYMD(d)))
+      )].sort().slice(-14);
+    }
+
+    function buildStudyStreakSealPayload(state) {
+      const count = Math.max(0, parseInt(state?.count, 10) || 0);
+      const lastVisitDate = String(state?.lastVisitDate || state?.lastDate || '').trim();
+      const historyCsv = normalizeStudyStreakHistory(state?.historyDates).join(',');
+      return `AN_NINH_STREAK_SEAL_V1|${count}|${lastVisitDate}|${historyCsv}`;
+    }
+
+    function computeStudyStreakSealSync(state) {
+      return sha256SyncHex(buildStudyStreakSealPayload(state));
+    }
+
+    async function computeStudyStreakSealAsync(state) {
+      return await sha256AsyncHex(buildStudyStreakSealPayload(state));
+    }
+
+    function verifyStudyStreakIntegritySync(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      const seal = typeof parsed.integritySeal === 'string' ? parsed.integritySeal.trim() : '';
+      if (!seal) return true;
+      return constantTimeEqual(seal, computeStudyStreakSealSync(parsed));
+    }
+
+    async function verifyStudyStreakIntegrityAsync(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      const seal = typeof parsed.integritySeal === 'string' ? parsed.integritySeal.trim() : '';
+      if (!seal) return true;
+      const expected = await computeStudyStreakSealAsync(parsed);
+      return constantTimeEqual(seal, expected);
+    }
+
+    function persistStudyStreakState(state) {
+      const count = Math.max(0, parseInt(state?.count, 10) || 0);
+      const lastVisitDate = String(state?.lastVisitDate || state?.lastDate || '').trim();
+      const normalized = {
+        count,
+        lastVisitDate,
+        lastDate: lastVisitDate,
+        historyDates: normalizeStudyStreakHistory(state?.historyDates),
+        userCheckedIn: count > 0,
+        integritySeal: ''
+      };
+      normalized.integritySeal = computeStudyStreakSealSync(normalized);
+      studyStreakState = normalized;
+      safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(normalized));
+
+      computeStudyStreakSealAsync(normalized).then(asyncSeal => {
+        if (studyStreakState === normalized && asyncSeal && !constantTimeEqual(normalized.integritySeal, asyncSeal)) {
+          normalized.integritySeal = asyncSeal;
+          safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(normalized));
+        }
+      }).catch(() => { });
+
+      return normalized;
+    }
+
+    function loadVerifiedStudyStreakFromLocal() {
+      const raw = safeGetLocalStorage(STORAGE_STREAK_KEY);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        if (!verifyStudyStreakIntegritySync(parsed)) return null;
+        const lastVisitDate = String(parsed.lastVisitDate || parsed.lastDate || '').trim();
+        return {
+          count: Math.max(0, parseInt(parsed.count, 10) || 0),
+          lastVisitDate,
+          lastDate: lastVisitDate,
+          historyDates: normalizeStudyStreakHistory(parsed.historyDates),
+          userCheckedIn: Boolean(parsed.userCheckedIn),
+          integritySeal: typeof parsed.integritySeal === 'string' ? parsed.integritySeal.trim() : ''
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function calculateNextStudyStreak(savedData, todayYMD = getLocalYMD()) {
+      const today = parseLocalYMD(todayYMD) ? todayYMD : getLocalYMD();
+      const rawLastDate = (savedData && typeof savedData === 'object')
+        ? String(savedData.lastVisitDate || savedData.lastDate || '').trim()
+        : '';
+      const rawCount = (savedData && typeof savedData === 'object')
+        ? Math.max(0, parseInt(savedData.count, 10) || 0)
+        : 0;
+      const prevHistory = normalizeStudyStreakHistory(savedData?.historyDates);
+      const diffDays = rawLastDate ? diffLocalYMD(rawLastDate, today) : NaN;
+
+      let nextCount = 1;
+      let nextLastVisitDate = today;
+
+      if (!savedData || !rawLastDate || Number.isNaN(diffDays) || rawCount <= 0) {
+        nextCount = 1;
+        nextLastVisitDate = today;
+      } else if (diffDays === 0) {
+        nextCount = rawCount;
+        nextLastVisitDate = today;
+      } else if (diffDays === 1) {
+        nextCount = rawCount + 1;
+        nextLastVisitDate = today;
+      } else if (diffDays >= 2) {
+        nextCount = 1;
+        nextLastVisitDate = today;
+      } else {
+        // Trường hợp người dùng chỉnh lùi đồng hồ máy (lastVisitDate > today): giữ nguyên chuỗi
+        nextCount = rawCount;
+        nextLastVisitDate = rawLastDate;
+      }
+
+      const nextHistory = (diffDays < 0)
+        ? prevHistory
+        : normalizeStudyStreakHistory([...prevHistory, today]);
+
+      return {
+        count: nextCount,
+        lastVisitDate: nextLastVisitDate,
+        lastDate: nextLastVisitDate,
+        historyDates: nextHistory,
+        userCheckedIn: true
+      };
+    }
+
     function initStudyStreakStorage() {
       const today = getLocalYMD();
-      const yesterday = getOffsetYMD(-1);
-      const raw = safeGetLocalStorage(STORAGE_STREAK_KEY);
-
-      if (!raw) {
-        studyStreakState = { count: 0, lastDate: '', historyDates: [], userCheckedIn: false };
-      } else {
-        try {
-          const parsed = JSON.parse(raw);
-          const count = Math.max(0, parseInt(parsed.count, 10) || 0);
-          const lastDate = typeof parsed.lastDate === 'string' ? parsed.lastDate : '';
-          const history = Array.isArray(parsed.historyDates)
-            ? parsed.historyDates.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).slice(-14)
-            : [];
-
-          if (!parsed.userCheckedIn && (!Array.isArray(resultsList) || resultsList.length === 0)) {
-            studyStreakState = { count: 0, lastDate: '', historyDates: [], userCheckedIn: false };
-            safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(studyStreakState));
-          } else if (lastDate === today || lastDate === yesterday) {
-            studyStreakState = {
-              count,
-              lastDate,
-              historyDates: history,
-              userCheckedIn: parsed.userCheckedIn !== undefined ? !!parsed.userCheckedIn : count > 0
-            };
-          } else {
-            studyStreakState = { count: 0, lastDate: '', historyDates: history, userCheckedIn: false };
-            safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(studyStreakState));
-          }
-        } catch (e) {
-          studyStreakState = { count: 0, lastDate: '', historyDates: [], userCheckedIn: false };
-        }
-      }
+      const saved = loadVerifiedStudyStreakFromLocal();
+      const nextState = calculateNextStudyStreak(saved, today);
+      const persisted = persistStudyStreakState(nextState);
       renderStudyStreakUI();
+
+      if (saved && saved.integritySeal) {
+        verifyStudyStreakIntegrityAsync(saved).then(isValid => {
+          if (!isValid && studyStreakState === persisted) {
+            const cleanNext = calculateNextStudyStreak(null, getLocalYMD());
+            persistStudyStreakState(cleanNext);
+            renderStudyStreakUI();
+          }
+        }).catch(() => { });
+      }
     }
 
     function checkInStudyStreak(isManual = false) {
       const today = getLocalYMD();
-      const yesterday = getOffsetYMD(-1);
-      if (studyStreakState.lastDate !== today) {
-        if (studyStreakState.lastDate === yesterday && (studyStreakState.count || 0) > 0) {
-          studyStreakState.count = studyStreakState.count + 1;
-        } else {
-          studyStreakState.count = 1;
-        }
-        studyStreakState.lastDate = today;
-      } else if ((studyStreakState.count || 0) === 0) {
-        studyStreakState.count = 1;
-      }
-      studyStreakState.userCheckedIn = true;
-      if (!Array.isArray(studyStreakState.historyDates)) studyStreakState.historyDates = [];
-      if (!studyStreakState.historyDates.includes(today)) {
-        studyStreakState.historyDates.push(today);
-      }
-      studyStreakState.historyDates = studyStreakState.historyDates.slice(-14);
-      safeSetLocalStorage(STORAGE_STREAK_KEY, JSON.stringify(studyStreakState));
+      const hasInMemory = Boolean(
+        studyStreakState &&
+        (studyStreakState.lastVisitDate || studyStreakState.lastDate) &&
+        Number(studyStreakState.count) > 0
+      );
+      const currentSource = hasInMemory ? studyStreakState : loadVerifiedStudyStreakFromLocal();
+      const nextState = calculateNextStudyStreak(currentSource, today);
+      persistStudyStreakState(nextState);
       renderStudyStreakUI();
       if (isManual) {
         triggerConfettiCelebration(false);
@@ -14599,7 +14704,9 @@ ANSWER KEYS
       const dotsEl = document.getElementById('home-streak-week-dots');
       const today = getLocalYMD();
       const streakCount = Math.max(0, Number(studyStreakState.count) || 0);
-      const checkedToday = studyStreakState.lastDate === today && streakCount > 0;
+      const activeLastDate = String(studyStreakState.lastVisitDate || studyStreakState.lastDate || '').trim();
+      const diffDays = activeLastDate ? diffLocalYMD(activeLastDate, today) : NaN;
+      const checkedToday = streakCount > 0 && (activeLastDate === today || (!Number.isNaN(diffDays) && diffDays <= 0));
 
       if (hCount) hCount.textContent = streakCount;
       if (mCount) mCount.textContent = streakCount;
@@ -14611,11 +14718,11 @@ ANSWER KEYS
       if (dotsEl) {
         const daysHtml = [];
         const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+        const historyArr = Array.isArray(studyStreakState.historyDates) ? studyStreakState.historyDates : [];
         for (let offset = -6; offset <= 0; offset++) {
-          const d = new Date();
-          d.setDate(d.getDate() + offset);
-          const ymd = getLocalYMD(d);
-          const active = studyStreakState.historyDates.includes(ymd);
+          const ymd = getOffsetYMD(offset);
+          const d = parseLocalYMD(ymd) || new Date();
+          const active = historyArr.includes(ymd);
           const isToday = ymd === today;
           const lbl = dayNames[d.getDay()];
           daysHtml.push(`
@@ -14799,6 +14906,11 @@ ANSWER KEYS
       renderSpeedrunQuestion,
       answerSpeedrunOption,
       finishSpeedrunChallenge,
+      calculateNextStudyStreak,
+      persistStudyStreakState,
+      loadVerifiedStudyStreakFromLocal,
+      computeStudyStreakSealSync,
+      computeStudyStreakSealAsync,
       initStudyStreakStorage,
       checkInStudyStreak,
       renderStudyStreakUI,
