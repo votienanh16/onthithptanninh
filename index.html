@@ -10791,23 +10791,6 @@ ANSWER KEYS
     }
       });
 
-          if (!hasCorrectKey && mcqOptions.length > 0) {
-            mcqOptions[0].isCorrect = true;
-          }
-    } else if (questionText || imageData) {
-      // Part 3: Short answer (Strictly automatic grading)
-      parsedQuestions.push({
-        id: 'q_' + (idx + 1),
-        number: qNumber,
-        part: 3,
-        type: 'short',
-        text: questionText,
-        image: imageData,
-        shortAnswer: restoreInlineImgs(inlineShortAnswer)
-      });
-    }
-      });
-
     // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely
     const isPart1KeyVal = (v) => /^[A-D]$/i.test(String(v ?? '').trim());
     const isPart2KeyVal = (v) => /^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(String(v ?? '').trim());
