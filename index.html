@@ -3072,6 +3072,204 @@
     html[data-theme="dark"] .upload-action-modal-card .uam-btn-edit-config:hover {
       background-color: #334155 !important;
     }
+
+    /* Shared Reading Passage / Context Card (Light & Dark Mode + Mobile Collapsible) */
+    .exam-passage-card {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 4px 14px -4px rgba(2, 132, 199, 0.14);
+      margin-bottom: 0.25rem;
+      max-width: 100%;
+    }
+
+    .exam-passage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background: #e0f2fe;
+      border-bottom: 1px solid #bae6fd;
+    }
+
+    .exam-passage-card.is-collapsed .exam-passage-header {
+      border-bottom-color: transparent;
+    }
+
+    .exam-passage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .exam-passage-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      color: #0284c7;
+      border: 1px solid #7dd3fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .exam-passage-kicker {
+      font-size: 0.6875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0369a1;
+      line-height: 1.2;
+    }
+
+    .exam-passage-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .exam-passage-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .exam-passage-toggle-btn:hover {
+      background: #f0f9ff;
+    }
+
+    .exam-passage-toggle-chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+    }
+
+    .exam-passage-card.is-collapsed .exam-passage-toggle-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .exam-passage-body {
+      padding: 1rem 1.35rem 1.15rem;
+      color: #1e293b;
+      font-size: 0.96rem;
+      line-height: 1.72;
+      font-weight: 600;
+      overflow-x: auto;
+      word-break: break-word;
+    }
+
+    .exam-passage-card.is-collapsed .exam-passage-body {
+      display: none;
+    }
+
+    .exam-passage-body .passage-lead {
+      font-style: italic;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 0.6rem;
+    }
+
+    .exam-passage-body .passage-heading {
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: #0f172a;
+      margin: 0.55rem 0 0.45rem;
+      letter-spacing: 0.01em;
+    }
+
+    .exam-passage-body .passage-para {
+      margin: 0.45rem 0;
+      white-space: pre-line;
+    }
+
+    .exam-passage-body .passage-para:last-child,
+    .exam-passage-body .passage-lead:last-child {
+      margin-bottom: 0;
+    }
+
+    html[data-theme="dark"] .exam-passage-card {
+      background: #0f1f33;
+      border-color: #1e3a5f;
+      border-left-color: #38bdf8;
+      box-shadow: 0 6px 18px -4px rgba(2, 6, 23, 0.55);
+    }
+
+    html[data-theme="dark"] .exam-passage-header {
+      background: #162a45;
+      border-bottom-color: #1e3a5f;
+    }
+
+    html[data-theme="dark"] .exam-passage-icon {
+      background: #0f172a;
+      color: #38bdf8;
+      border-color: #0284c7;
+    }
+
+    html[data-theme="dark"] .exam-passage-kicker {
+      color: #7dd3fc;
+    }
+
+    html[data-theme="dark"] .exam-passage-title {
+      color: #f8fafc;
+    }
+
+    html[data-theme="dark"] .exam-passage-toggle-btn {
+      background: #0f172a;
+      color: #7dd3fc;
+      border-color: #0284c7;
+    }
+
+    html[data-theme="dark"] .exam-passage-toggle-btn:hover {
+      background: #1e293b;
+    }
+
+    html[data-theme="dark"] .exam-passage-body {
+      color: #e2e8f0;
+    }
+
+    html[data-theme="dark"] .exam-passage-body .passage-lead {
+      color: #7dd3fc;
+    }
+
+    html[data-theme="dark"] .exam-passage-body .passage-heading {
+      color: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .exam-passage-card {
+        border-radius: 1.25rem;
+      }
+
+      .exam-passage-header {
+        padding: 0.75rem 0.95rem;
+        flex-wrap: wrap;
+      }
+
+      .exam-passage-body {
+        padding: 0.85rem 0.95rem 1rem;
+        font-size: 0.9rem;
+        line-height: 1.65;
+      }
+    }
   </style>
 </head>
 
@@ -4950,7 +5148,7 @@ ANSWER KEYS
           <div class="bg-white rounded-2xl border-2 border-amber-100 p-4 space-y-1.5 shadow-sm">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-amber-600 uppercase">Phần III • Trả lời ngắn</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Điền số</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">Điền đáp án</span>
             </div>
             <div id="report-part3-score" class="text-2xl font-black text-slate-800">0.00 điểm</div>
             <div id="report-part3-detail" class="text-xs font-bold text-slate-500">0/0 câu đúng</div>
@@ -9295,6 +9493,28 @@ ANSWER KEYS
       return copy;
     }
 
+    function shuffleQuestionsPreservingPassages(questionsList) {
+      if (!Array.isArray(questionsList) || questionsList.length <= 1) {
+        return Array.isArray(questionsList) ? [...questionsList] : [];
+      }
+      const clusters = [];
+      const passageClusterMap = new Map();
+      questionsList.forEach(q => {
+        const pid = q && q.passageId ? String(q.passageId).trim() : '';
+        if (pid) {
+          if (!passageClusterMap.has(pid)) {
+            const cluster = [];
+            passageClusterMap.set(pid, cluster);
+            clusters.push(cluster);
+          }
+          passageClusterMap.get(pid).push(q);
+        } else {
+          clusters.push([q]);
+        }
+      });
+      return shuffleArray(clusters).flat();
+    }
+
     function launchActiveExam(exam, studentName, studentClass, subCode, isPreview = false) {
       if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) {
         const msg = '⚠️ Không thể mở phòng thi vì đề thi chưa có câu hỏi hợp lệ!';
@@ -9335,9 +9555,9 @@ ANSWER KEYS
       const doShuffleOptions = exam.shuffleOptions !== undefined ? Boolean(exam.shuffleOptions) : Boolean(exam.shuffle);
 
       if (doShuffleQuestions) {
-        part1 = shuffleArray(part1);
-        part2 = shuffleArray(part2);
-        part3 = shuffleArray(part3);
+        part1 = shuffleQuestionsPreservingPassages(part1);
+        part2 = shuffleQuestionsPreservingPassages(part2);
+        part3 = shuffleQuestionsPreservingPassages(part3);
       }
       if (doShuffleOptions) {
         part1 = part1.map(q => {
@@ -9522,10 +9742,12 @@ ANSWER KEYS
             <label class="block text-xs font-bold text-amber-800 mb-1.5">Nhập đáp án trả lời ngắn của bạn:</label>
             <input
               type="text"
+              autocomplete="off"
+              spellcheck="false"
               value="${escapeHTML(String(curVal))}"
               oninput="inputShortAnswer('${safeQId}', this.value)"
-              placeholder="Nhập số hoặc phân số (VD: 123, 20.5, 1/2)..."
-              class="w-full sm:w-80 px-4 py-3 rounded-2xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none bg-amber-50/40 text-base font-bold text-slate-800"
+              placeholder="Nhập đáp án (VD: 20.5, 1/2, showing, to give, sneezing - sitting)..."
+              class="w-full sm:w-96 max-w-full px-4 py-3 rounded-2xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none bg-amber-50/40 text-base font-bold text-slate-800"
             />
           </div>
         `;
@@ -9600,13 +9822,77 @@ ANSWER KEYS
             </button>
           </div>
 
+          ${String(q.text || '').trim() ? `
           <div class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed pt-1 whitespace-pre-line break-words min-w-0 max-w-full overflow-x-auto">
             ${formatSafeExamHTML(q.text)}
-          </div>
+          </div>` : ''}
           ${imgHTML}
           ${interactionHTML}
           ${practiceBoxHTML}
         </div>
+      `;
+    }
+
+    function toggleExamPassage(cardDomId, btnEl) {
+      const card = document.getElementById(cardDomId);
+      if (!card) return;
+      const isCollapsed = card.classList.toggle('is-collapsed');
+      const btn = btnEl || card.querySelector('.exam-passage-toggle-btn');
+      if (btn) {
+        btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        const lbl = btn.querySelector('.passage-toggle-label');
+        if (lbl) lbl.textContent = isCollapsed ? 'Mở rộng' : 'Thu gọn';
+      }
+    }
+
+    function buildExamPassageCardHTML(q, allItems, prefix = 'exam') {
+      if (!q || !q.passageId || !q.passageHtml) return '';
+      const safePid = String(q.passageId).replace(/[^a-zA-Z0-9_-]/g, '');
+      const cardDomId = `${prefix}-passage-${safePid}-${q.displayNumber || 0}`;
+      const bodyDomId = `${cardDomId}-body`;
+
+      let baseTitle = String(q.passageTitle || 'Bài đọc / Ngữ liệu dùng chung').trim();
+      if (Array.isArray(allItems) && allItems.length > 0) {
+        const group = allItems.filter(it => it && String(it.passageId || '') === String(q.passageId));
+        if (group.length > 0) {
+          const dispNums = group.map(it => Number(it.displayNumber || 0)).filter(n => n > 0);
+          const origNums = group.map(it => Number(it.number || 0)).filter(n => n > 0);
+          if (dispNums.length > 0 && origNums.length > 0 && (dispNums[0] !== origNums[0] || dispNums[dispNums.length - 1] !== origNums[origNums.length - 1])) {
+            const dispRange = dispNums.length > 1 ? `Câu ${dispNums[0]} – ${dispNums[dispNums.length - 1]}` : `Câu ${dispNums[0]}`;
+            baseTitle = `${baseTitle} (${dispRange})`;
+          }
+        }
+      }
+
+      const safeBodyHtml = typeof sanitizeExamStringWithDOMPurify === 'function'
+        ? sanitizeExamStringWithDOMPurify(q.passageHtml)
+        : formatSafeExamHTML(q.passageHtml);
+
+      return `
+        <section id="${escapeHTML(cardDomId)}" class="exam-passage-card" aria-label="${escapeHTML(baseTitle)}">
+          <div class="exam-passage-header">
+            <div class="exam-passage-title-wrap">
+              <span class="exam-passage-icon" aria-hidden="true">📖</span>
+              <div class="min-w-0">
+                <div class="exam-passage-kicker">Bài đọc / Ngữ liệu dùng chung</div>
+                <div class="exam-passage-title">${escapeHTML(baseTitle)}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="exam-passage-toggle-btn"
+              aria-expanded="true"
+              aria-controls="${escapeHTML(bodyDomId)}"
+              onclick="toggleExamPassage('${escapeHTML(cardDomId)}', this)"
+            >
+              <span class="passage-toggle-label">Thu gọn</span>
+              <span class="exam-passage-toggle-chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <div id="${escapeHTML(bodyDomId)}" class="exam-passage-body">
+            ${safeBodyHtml}
+          </div>
+        </section>
       `;
     }
 
@@ -9628,6 +9914,7 @@ ANSWER KEYS
 
       let html = '';
       let currentRenderedPart = 0;
+      let currentRenderedPassageId = '';
 
       const partTitles = {
         1: {
@@ -9646,7 +9933,7 @@ ANSWER KEYS
         },
         3: {
           title: 'PHẦN III. Câu Hỏi Trả Lời Ngắn',
-          desc: 'Thí sinh điền kết quả số hoặc phân số tương ứng vào ô trả lời.',
+          desc: 'Thí sinh điền đáp án (số, phân số hoặc từ/cụm từ Tiếng Anh/Tiếng Việt) vào ô trả lời.',
           boxCls: 'bg-amber-100/80 border-2 border-amber-300',
           titleCls: 'text-amber-900',
           descCls: 'text-amber-700'
@@ -9657,6 +9944,7 @@ ANSWER KEYS
         const qPart = Number(q.part) || 1;
         if (qPart !== currentRenderedPart) {
           currentRenderedPart = qPart;
+          currentRenderedPassageId = '';
           const pt = partTitles[qPart] || partTitles[1];
           html += `
             <div class="rounded-3xl ${pt.boxCls} p-4 sm:p-5 shadow-sm">
@@ -9664,6 +9952,15 @@ ANSWER KEYS
               <p class="text-xs sm:text-sm font-semibold ${pt.descCls}">${pt.desc}</p>
             </div>
           `;
+        }
+        const pid = q.passageId ? String(q.passageId) : '';
+        if (pid && q.passageHtml) {
+          if (pid !== currentRenderedPassageId) {
+            currentRenderedPassageId = pid;
+            html += buildExamPassageCardHTML(q, activeExamSession.questions, 'exam');
+          }
+        } else {
+          currentRenderedPassageId = '';
         }
         html += buildExamQuestionCardHTML(q, isPractice);
       });
@@ -9965,19 +10262,39 @@ ANSWER KEYS
       return null;
     }
 
+    function normalizeShortTextAnswer(raw) {
+      if (raw === null || raw === undefined) return '';
+      let s = String(raw);
+      if (typeof s.normalize === 'function') s = s.normalize('NFC');
+      s = s
+        .replace(/[\u2018\u2019\u201A\u201B\uFF07]/g, "'")
+        .replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB\uFF02]/g, '"')
+        .replace(/[\u2212\u2013\u2014\uFE63\uFF0D]/g, '-')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*-\s*/g, ' - ')
+        .toLowerCase();
+      return s;
+    }
+
     function compareShortAnswer(userStr, keyStr) {
       if (userStr === null || userStr === undefined || keyStr === null || keyStr === undefined) return false;
-      const normUser = normalizeShortMathToken(userStr);
-      const normKey = normalizeShortMathToken(keyStr);
-      if (!normUser || !normKey) return false;
-      if (normUser === normKey) return true;
+      const rawUser = String(userStr).trim();
+      const rawKey = String(keyStr).trim();
+      if (!rawUser || !rawKey) return false;
 
-      const numU = parseStrictNumericOrFraction(normUser);
-      const numK = parseStrictNumericOrFraction(normKey);
-      if (numU !== null && numK !== null) {
-        return Math.abs(numU - numK) < 1e-6;
+      const numK = parseStrictNumericOrFraction(rawKey);
+      if (numK !== null) {
+        const numU = parseStrictNumericOrFraction(rawUser);
+        if (numU !== null) {
+          return Math.abs(numU - numK) < 1e-6;
+        }
+        return false;
       }
-      return false;
+
+      const normTextU = normalizeShortTextAnswer(rawUser);
+      const normTextK = normalizeShortTextAnswer(rawKey);
+      return Boolean(normTextU && normTextK && normTextU === normTextK);
     }
 
     function submitActiveExam(isAutoSubmit) {
@@ -10041,8 +10358,12 @@ ANSWER KEYS
 
           reviewItems.push({
             displayNumber: q.displayNumber,
+            number: q.number,
             part: 1,
             topic: qTopic,
+            passageId: q.passageId || '',
+            passageTitle: q.passageTitle || '',
+            passageHtml: q.passageHtml || '',
             text: q.text,
             image: q.image,
             isCorrect,
@@ -10104,8 +10425,12 @@ ANSWER KEYS
 
           reviewItems.push({
             displayNumber: q.displayNumber,
+            number: q.number,
             part: 2,
             topic: qTopic,
+            passageId: q.passageId || '',
+            passageTitle: q.passageTitle || '',
+            passageHtml: q.passageHtml || '',
             text: q.text,
             image: q.image,
             isCorrect: allStatementsRight,
@@ -10137,8 +10462,12 @@ ANSWER KEYS
 
           reviewItems.push({
             displayNumber: q.displayNumber,
+            number: q.number,
             part: 3,
             topic: qTopic,
+            passageId: q.passageId || '',
+            passageTitle: q.passageTitle || '',
+            passageHtml: q.passageHtml || '',
             text: q.text,
             image: q.image,
             isCorrect,
@@ -10261,7 +10590,18 @@ ANSWER KEYS
         return;
       }
 
+      let lastReviewPassageId = '';
       listEl.innerHTML = res.reviewItems.map(item => {
+        let passageCardHTML = '';
+        const itemPid = item.passageId ? String(item.passageId) : '';
+        if (itemPid && item.passageHtml) {
+          if (itemPid !== lastReviewPassageId) {
+            lastReviewPassageId = itemPid;
+            passageCardHTML = buildExamPassageCardHTML(item, res.reviewItems, 'res');
+          }
+        } else {
+          lastReviewPassageId = '';
+        }
         // Pastel Green for Correct, Pastel Pink for Wrong
         const cardStyle = item.isCorrect
           ? 'bg-emerald-50/90 border-2 border-emerald-300'
@@ -10328,7 +10668,7 @@ ANSWER KEYS
           `;
         }
 
-        return `
+        return `${passageCardHTML}
           <div class="rounded-3xl p-4 sm:p-6 shadow-sm space-y-2.5 min-w-0 max-w-full overflow-hidden ${cardStyle}">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="px-3.5 py-1 rounded-full bg-white text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold">
@@ -10336,9 +10676,10 @@ ANSWER KEYS
               </span>
               ${statusBadge}
             </div>
+            ${String(item.text || '').trim() ? `
             <div class="text-base font-bold text-slate-800 leading-relaxed pt-1 whitespace-pre-line break-words min-w-0 max-w-full overflow-x-auto">
               ${formatSafeExamHTML(item.text)}
-            </div>
+            </div>` : ''}
             ${imgHTML}
             ${detailHTML}
           </div>
@@ -10454,8 +10795,11 @@ ANSWER KEYS
       activateRestoredExamDraft,
       restoreActiveExamDraftIfAny,
       shuffleArray,
+      shuffleQuestionsPreservingPassages,
       launchActiveExam,
       updateTimerUI,
+      toggleExamPassage,
+      buildExamPassageCardHTML,
       buildExamQuestionCardHTML,
       refreshSingleQuestionCard,
       renderExamRoomQuestions,
@@ -10473,6 +10817,7 @@ ANSWER KEYS
       openSubmitConfirmModal,
       closeSubmitConfirmModal,
       normalizeShortMathToken,
+      normalizeShortTextAnswer,
       parseStrictNumericOrFraction,
       compareShortAnswer,
       submitActiveExam,
@@ -10521,7 +10866,7 @@ ANSWER KEYS
         { subject: 'Tin học', re: /\b(?:html|css|python|sql|co so du lieu|mang may tinh|trinh duyet|giao thuc|tcp\/ip|thuat toan|cau truc du lieu)\b/g },
         { subject: 'Sinh học', re: /\b(?:adn|arn|nhiem sac the|dot bien|quang hop|ho hap te bao|di truyen|gen|meiosis|mitosis)\b/g },
         { subject: 'Toán học', re: /\b(?:ham so|dao ham|nguyen ham|tich phan|cuc tri|dong bien|nghich bien|hinh chop|mat phang|toa do oxyz|xac suat|logarit)\b/g },
-        { subject: 'Tiếng Anh', re: /\b(?:mark the letter|read the following passage|choose the best answer|closest in meaning|opposite in meaning)\b/g },
+        { subject: 'Tiếng Anh', re: /\b(?:mark the letter|read the following (?:piece of news|advertisement|leaflet|passage|announcement|notice|text|email|letter|article|dialogue)|put the verbs?|choose the best answer|closest in meaning|opposite in meaning)\b/g },
         { subject: 'Ngữ văn', re: /\b(?:doc hieu|phuong thuc bieu dat|bien phap tu tu|nghi luan xa hoi|tac pham van hoc|the tho)\b/g },
         { subject: 'Lịch sử', re: /\b(?:chien tranh the gioi|cach mang thang tam|khang chien chong|hiep dinh gio-ne-vo|hiep dinh geneva|asean|lien hop quoc)\b/g },
         { subject: 'Địa lý', re: /\b(?:dong bang song hong|dong bang song cuu long|atlat dia li|vung kinh te|nhiet doi am gio mua|mat do dan so)\b/g },
@@ -10636,7 +10981,7 @@ ANSWER KEYS
       // 1. Extract explicit ANSWER KEYS block at bottom if present (avoid truncating on mid-exam "Đáp án:")
       let answerKeysMap = {}; // stores raw keys by number
       let answerKeysSequential = []; // stores keys in order of appearance
-      const answerKeyRegex = /(?:^|\n)\s*(?:ANSWER\s+KEYS?|BẢNG\s+ĐÁP\s*ÁN(?:\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))?|ĐÁP\s*ÁN\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))\s*[:\-]?\s*(?:\n|\s+)([\s\S]*)$/i;
+      const answerKeyRegex = /(?:^|\n)\s*(?:ANSWER\s+KEYS?(?:\s*[\(\-–—][^\n]*?)?|BẢNG\s+ĐÁP\s*ÁN(?:\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))?|ĐÁP\s*ÁN\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))\s*[:\-]?\s*(?:\n|\s+)([\s\S]*)$/i;
       const matchKeyBlock = text.match(answerKeyRegex);
 
       if (matchKeyBlock) {
@@ -10646,8 +10991,13 @@ ANSWER KEYS
         // Support lines, pipes "|", semicolons ";", tabs, or multiple "23.0,5  24.9  26.0,64" entries
         const rawSegments = keyBlockContent.split(/[\n|;\t]+/);
         rawSegments.forEach(seg => {
-          const cleanSeg = seg.trim();
+          let cleanSeg = seg.trim();
           if (!cleanSeg) return;
+          const secMatch = cleanSeg.match(/^(?:PHẦN|Phần|PHAN|Phan|PART|Part)\s+(III|3|II|2|I|1)\s*[\.\:\-]?\s*(.*)$/i);
+          if (secMatch) {
+            cleanSeg = (secMatch[2] || '').trim();
+            if (!cleanSeg) return;
+          }
           // Split multiple keys on the same segment while preserving spaced decimals/negatives/fractions
           const subLines = cleanSeg
             .replace(/(\S+)\s+(?=(?:C[aâ]u\s*)?\d+\s*(?:[\.\:\)]|\-\s)\s*\S)/gi, (m, prevTok) => {
@@ -10660,7 +11010,7 @@ ANSWER KEYS
           subLines.forEach(cleanLineRaw => {
             const cleanLine = cleanLineRaw.trim();
             if (!cleanLine) return;
-            // Match patterns like "23.0,5", "1. 3.14", "2.-0,25", "2 -0,25", "4. 3/4", "5.-1/2", "Câu 26. 0,64"
+            // Match patterns like "23.0,5", "1. 3.14", "25. showing", "27. sneezing - sitting"
             const m = cleanLine.match(/^(?:C[aâ]u\s*)?(\d+)\s*(?:[\.\:\)]\s*|\-\s+|\s+(?=[+-]?\d))(.+)$/i);
             if (m) {
               const kNum = parseInt(m[1], 10);
@@ -10672,33 +11022,204 @@ ANSWER KEYS
         });
       }
 
-      // 2. Split text into question blocks starting with "Câu <n>", "Bài <n>", "Question <n>" or sequential "<n>."
+      // 2. Shared Passage detection helpers & question block splitting
+      const SHARED_PASSAGE_START_RE = /^(?:(?:[IVX]+|\d+)\s*[\.\)]\s+)?(?:Read\s+the\s+following\s+(?:piece\s+of\s+news|(?:[\w-]+\s+){0,2}(?:advertisement|leaflet|passage|announcement|notice|text|email|letter|article|dialogue|extract|blog|report|brochure|poster|story|conversation|interview))\b|Mark\s+the\s+letter\s+A,\s*B,\s*C\s*,?\s*(?:or|and)\s+D\b|Put\s+the\s+verbs?\b|Give\s+the\s+correct\s+forms?\b|Complete\s+the\s+following\b|Rewrite\s+the\s+following\b|Đọc\s+(?:kỹ\s+)?(?:đoạn\s+văn|đoạn\s+trích|bài\s+đọc|ngữ\s+liệu|thông\s+tin)\b|Dựa\s+vào\s+(?:các\s+)?(?:thông\s+tin|đoạn)\b|Sử\s+dụng\s+(?:các\s+)?thông\s+tin\s+sau\b)/i;
+      const QUESTION_RANGE_HEADER_RE = /^(?:C[aâ]u|B[aà]i|Questions?|Q)\s*\d+\s*(?:[-–—]|to|đến|tới)\s*(?:c[aâ]u\s*)?\d+/i;
+
+      const isNumberedBlankLine = (t) => {
+        const s = String(t || '').trim();
+        return Boolean(s && (/^\(\s*\d{1,3}\s*\)/.test(s) || /^\d{1,3}\s*[\.\):]\s*(?:_{2,}|\.{3,})/.test(s)));
+      };
+
+      const isSectionHeaderLine = (t) => {
+        const s = String(t || '').trim();
+        if (!s || /^(?:C[aâ]u|B[aà]i|Questions?|Q)\s*\d+\b/i.test(s)) return null;
+        const m = s.match(/^(?:PHẦN|Phần|PHAN|Phan|PART|Part)\s+(III|3|II|2|I|1)\b[\.\:\-\s]*(.*)$/i);
+        if (!m) return null;
+        const tok = m[1].toUpperCase();
+        const part = (tok === 'III' || tok === '3') ? 3 : ((tok === 'II' || tok === '2') ? 2 : 1);
+        return { part, rest: (m[2] || '').trim() };
+      };
+
+      const extractPassageQuestionRange = (leadLine) => {
+        const s = String(leadLine || '').trim();
+        if (!s) return null;
+        const patterns = [
+          /\bfrom\s+(?:(?:questions?|blanks?|items?|c[aâ]u)\s+)?(\d{1,3})\s+to\s+(?:(?:questions?|blanks?|items?|c[aâ]u)\s+)?(\d{1,3})\b/i,
+          /\btừ\s+(?:c[aâ]u\s+)?(\d{1,3})\s+(?:đến|tới)\s+(?:c[aâ]u\s+)?(\d{1,3})\b/i,
+          /\b(?:questions?|blanks?|c[aâ]u)\s+(\d{1,3})\s*(?:[-–—]|to|đến|tới)\s*(?:c[aâ]u\s+)?(\d{1,3})\b/i
+        ];
+        for (let i = 0; i < patterns.length; i++) {
+          const m = s.match(patterns[i]);
+          if (m) {
+            const start = parseInt(m[1], 10);
+            const end = parseInt(m[2], 10);
+            if (start >= 1 && end >= start && (end - start) <= 100) {
+              return { start, end };
+            }
+          }
+        }
+        return null;
+      };
+
+      const isSharedPassageStart = (t) => {
+        const s = String(t || '').trim();
+        if (!s) return false;
+        if (/^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?(?:\s|$)/i.test(s) && !QUESTION_RANGE_HEADER_RE.test(s)) {
+          return false;
+        }
+        return SHARED_PASSAGE_START_RE.test(s);
+      };
+
+      const buildSanitizedPassageHtml = (pLines) => {
+        if (!Array.isArray(pLines) || pLines.length === 0) return '';
+        const blocksHtml = [];
+        pLines.forEach((rawLine, idx) => {
+          const t = String(rawLine || '').trim();
+          if (!t) return;
+          const restored = restoreInlineImgs(t);
+          if (!restored) return;
+          if (idx === 0 && isSharedPassageStart(t)) {
+            blocksHtml.push(`<p class="passage-lead">${restored}</p>`);
+          } else if (
+            t.length >= 4 &&
+            t.length <= 120 &&
+            !/^[\(\d]/.test(t) &&
+            t === t.toUpperCase() &&
+            /[A-ZÀ-Ỹ]/.test(t)
+          ) {
+            blocksHtml.push(`<p class="passage-heading">${restored}</p>`);
+          } else {
+            blocksHtml.push(`<p class="passage-para">${restored}</p>`);
+          }
+        });
+        return sanitizeExamStringWithDOMPurify(blocksHtml.join('\n'));
+      };
+
       const questionBlocks = [];
       const lines = text.split('\n');
       let currentBlock = null;
+      let currentPartHint = 0;
+      let collectingPassage = null;
+      let activePassage = null;
+      let passageSeq = 0;
+      let lastParsedQNum = 0;
 
       lines.forEach(line => {
         const trimmed = line.trim();
-        // Ignore section headers like "PHẦN 1...", "PHẦN I..."
-        if (/^(?:PHẦN|Phần|PHAN|Phan)\s+[I123V]+/i.test(trimmed) && !/^(?:C[aâ]u|B[aà]i|Question)\s*\d+/i.test(trimmed)) {
+        if (!trimmed) return;
+
+        const sec = isSectionHeaderLine(trimmed);
+        if (sec) {
+          if (currentBlock) {
+            questionBlocks.push(currentBlock);
+            currentBlock = null;
+          }
+          currentPartHint = sec.part;
+          collectingPassage = null;
+          activePassage = null;
+          if (sec.rest && isSharedPassageStart(sec.rest)) {
+            collectingPassage = {
+              id: 'p_' + (++passageSeq),
+              partHint: currentPartHint,
+              range: extractPassageQuestionRange(sec.rest),
+              shiftOffset: null,
+              lines: [sec.rest]
+            };
+          }
           return;
         }
-        let qStartMatch = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?\s*(.*)$/i);
+
+        if (isSharedPassageStart(trimmed)) {
+          if (collectingPassage && !currentBlock) {
+            collectingPassage.lines.push(trimmed);
+            if (!collectingPassage.range) {
+              collectingPassage.range = extractPassageQuestionRange(trimmed);
+            }
+            return;
+          }
+          if (currentBlock) {
+            questionBlocks.push(currentBlock);
+            currentBlock = null;
+          }
+          activePassage = null;
+          collectingPassage = {
+            id: 'p_' + (++passageSeq),
+            partHint: currentPartHint,
+            range: extractPassageQuestionRange(trimmed),
+            shiftOffset: null,
+            lines: [trimmed]
+          };
+          return;
+        }
+
+        if (isNumberedBlankLine(trimmed) || QUESTION_RANGE_HEADER_RE.test(trimmed)) {
+          if (collectingPassage) collectingPassage.lines.push(trimmed);
+          else if (currentBlock) currentBlock.rawLines.push(line);
+          return;
+        }
+
+        let qStartMatch = null;
+        if (!QUESTION_RANGE_HEADER_RE.test(trimmed)) {
+          qStartMatch = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?\s*(.*)$/i);
+        }
         if (!qStartMatch) {
           const numMatch = trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s*(.+)$/);
           if (numMatch) {
             const candidateNum = parseInt(numMatch[1], 10);
-            if (!currentBlock || candidateNum === currentBlock.number + 1 || candidateNum === 1) {
-              qStartMatch = numMatch;
+            const restStr = (numMatch[2] || '').trim();
+            const looksLikeBlank = /^(?:_{2,}|\.{3,})/.test(restStr);
+            if (!looksLikeBlank) {
+              if (collectingPassage) {
+                const rangeMatch = collectingPassage.range && candidateNum === collectingPassage.range.start;
+                const noRangeMatch = !collectingPassage.range && (
+                  currentPartHint === 3 ? (candidateNum === lastParsedQNum + 1 || candidateNum === 1) : /^\*?\s*A\s*[\.\)]/.test(restStr)
+                );
+                if (rangeMatch || noRangeMatch) qStartMatch = numMatch;
+              } else if (!currentBlock || candidateNum === currentBlock.number + 1 || candidateNum === 1) {
+                qStartMatch = numMatch;
+              }
             }
           }
         }
+
         if (qStartMatch) {
           if (currentBlock) questionBlocks.push(currentBlock);
+          const qNumVal = parseInt(qStartMatch[1], 10);
+          lastParsedQNum = qNumVal;
+          if (collectingPassage) {
+            activePassage = collectingPassage;
+            collectingPassage = null;
+          }
+          let attachedPassage = null;
+          if (activePassage) {
+            if (activePassage.range) {
+              if (activePassage.shiftOffset === null) {
+                activePassage.shiftOffset = (qNumVal >= activePassage.range.start && qNumVal <= activePassage.range.end)
+                  ? 0
+                  : (qNumVal === 1 ? (1 - activePassage.range.start) : 0);
+              }
+              const adjStart = activePassage.range.start + activePassage.shiftOffset;
+              const adjEnd = activePassage.range.end + activePassage.shiftOffset;
+              if (qNumVal >= adjStart && qNumVal <= adjEnd) {
+                attachedPassage = activePassage;
+              } else {
+                activePassage = null;
+              }
+            } else if (activePassage.partHint === currentPartHint) {
+              attachedPassage = activePassage;
+            } else {
+              activePassage = null;
+            }
+          }
           currentBlock = {
-            number: parseInt(qStartMatch[1], 10),
+            number: qNumVal,
+            partHint: currentPartHint,
+            passageObj: attachedPassage,
             rawLines: [qStartMatch[2] || '']
           };
+        } else if (collectingPassage) {
+          collectingPassage.lines.push(trimmed);
         } else if (currentBlock) {
           currentBlock.rawLines.push(line);
         }
@@ -10783,8 +11304,8 @@ ANSWER KEYS
           if (inSolutionBlock) return;
 
           // Check inline multiple MCQ options on a single line e.g. "*A. <img...>   B. <img...>   C. ...   D. ..."
-          // Guard against Vietnamese prose like "Cho điểm A. Biết B. ..."
-          const inlineMcqMatches = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+          // Guard against Vietnamese prose like "Cho điểm A. Biết B. ..." and English "A.M."/"B.C."
+          const inlineMcqMatches = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
           const validInlinePositions = [];
           inlineMcqMatches.forEach(m => {
             const ws = m[1] || '';
@@ -10798,7 +11319,7 @@ ANSWER KEYS
             }
           });
 
-          if (validInlinePositions.length >= 2) {
+          if (validInlinePositions.length >= 2 && !(block.partHint === 3 && validInlinePositions[0] > 0)) {
             const firstOptChar = line.slice(validInlinePositions[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
             if (firstOptChar === 'A' || firstOptChar === 'C' || mcqOptions.length > 0) {
               const prefix = line.slice(0, validInlinePositions[0]).trim();
@@ -10917,6 +11438,7 @@ ANSWER KEYS
             number: qNumber,
             part: 1,
             type: 'mcq',
+            _passageObj: block.passageObj || null,
             text: questionText,
             image: imageData,
             options: mcqOptions.map(({ rawLines, ...rest }) => rest),
@@ -10938,6 +11460,7 @@ ANSWER KEYS
             number: qNumber,
             part: 2,
             type: 'tf',
+            _passageObj: block.passageObj || null,
             text: questionText,
             image: imageData,
             statements: tfStatements.map(({ rawLines, ...rest }) => rest)
@@ -10949,6 +11472,7 @@ ANSWER KEYS
             number: qNumber,
             part: 3,
             type: 'short',
+            _passageObj: block.passageObj || null,
             text: questionText,
             image: imageData,
             shortAnswer: restoreInlineImgs(inlineShortAnswer)
@@ -10956,7 +11480,33 @@ ANSWER KEYS
         }
       });
 
-    // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely
+    // 3b. Attach clean passageId, passageTitle, and DOMPurify-sanitized passageHtml per shared passage cluster
+    const passageGroups = new Map();
+    parsedQuestions.forEach(q => {
+      if (q._passageObj) {
+        const pid = q._passageObj.id;
+        if (!passageGroups.has(pid)) passageGroups.set(pid, []);
+        passageGroups.get(pid).push(q);
+      }
+    });
+    passageGroups.forEach((groupQs, pid) => {
+      const pObj = groupQs[0]._passageObj;
+      const firstNum = groupQs[0].number;
+      const lastNum = groupQs[groupQs.length - 1].number;
+      const rangeLabel = groupQs.length > 1 ? `Câu ${firstNum} – ${lastNum}` : `Câu ${firstNum}`;
+      const firstLine = (pObj.lines[0] || '').trim();
+      const isDirectiveOnly = pObj.lines.length <= 2 && /^(?:Put\s+the\s+verbs?|Give\s+the\s+correct\s+forms?|Complete\s+the\s+following|Rewrite\s+the\s+following)/i.test(firstLine);
+      const pTitle = isDirectiveOnly ? `Hướng dẫn cho ${rangeLabel}` : `Đoạn văn cho ${rangeLabel}`;
+      const pHtml = buildSanitizedPassageHtml(pObj.lines);
+      groupQs.forEach(q => {
+        q.passageId = pid;
+        q.passageTitle = pTitle;
+        q.passageHtml = pHtml;
+        delete q._passageObj;
+      });
+    });
+
+    // 4. Map ANSWER KEYS to Part 3 (Short Answer) questions safely (exact original number first, re-numbered fallback second)
     const isPart1KeyVal = (v) => /^[A-D]$/i.test(String(v ?? '').trim());
     const isPart2KeyVal = (v) => /^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(String(v ?? '').trim());
     const isShortAnswerKeyVal = (v) => {
@@ -10967,29 +11517,28 @@ ANSWER KEYS
     const part3List = parsedQuestions.filter(q => q.part === 3);
     const part3Nums = new Set(part3List.map(q => q.number));
     const numericKeysSeq = answerKeysSequential.filter(k => isShortAnswerKeyVal(k.val));
+    const hasAnyAbsOverlap =
+      numericKeysSeq.some(k => part3Nums.has(k.keyNum)) ||
+      part3List.some(q => answerKeysMap[q.number] !== undefined && isShortAnswerKeyVal(answerKeysMap[q.number]));
     const isRelativeKeyScheme =
       part3List.length > 0 &&
       numericKeysSeq.length > 0 &&
-      (
-        (numericKeysSeq[0].keyNum === 1 && !part3Nums.has(1)) ||
-        numericKeysSeq.every((k, i) => k.keyNum === i + 1 && !part3Nums.has(1))
-      );
-    const hasAnyAbsOverlap = numericKeysSeq.some(k => part3Nums.has(k.keyNum));
+      !hasAnyAbsOverlap &&
+      numericKeysSeq[0].keyNum === 1 &&
+      !part3Nums.has(1);
 
     part3List.forEach((q, idxInPart3) => {
       if (q.shortAnswer && String(q.shortAnswer).trim() !== '') return;
       const relativeIndex = idxInPart3 + 1;
-      if (isRelativeKeyScheme) {
-        if (answerKeysMap[relativeIndex] !== undefined && isShortAnswerKeyVal(answerKeysMap[relativeIndex])) {
-          q.shortAnswer = String(answerKeysMap[relativeIndex]);
-        } else if (numericKeysSeq[idxInPart3]) {
-          q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
+      if (!isRelativeKeyScheme) {
+        if (answerKeysMap[q.number] !== undefined && isShortAnswerKeyVal(answerKeysMap[q.number])) {
+          q.shortAnswer = String(answerKeysMap[q.number]).trim();
         }
       } else {
-        if (answerKeysMap[q.number] !== undefined && isShortAnswerKeyVal(answerKeysMap[q.number])) {
-          q.shortAnswer = String(answerKeysMap[q.number]);
-        } else if (!hasAnyAbsOverlap && numericKeysSeq[idxInPart3]) {
-          q.shortAnswer = String(numericKeysSeq[idxInPart3].val);
+        if (answerKeysMap[relativeIndex] !== undefined && isShortAnswerKeyVal(answerKeysMap[relativeIndex])) {
+          q.shortAnswer = String(answerKeysMap[relativeIndex]).trim();
+        } else if (numericKeysSeq[idxInPart3]) {
+          q.shortAnswer = String(numericKeysSeq[idxInPart3].val).trim();
         }
       }
     });
@@ -11108,6 +11657,9 @@ ANSWER KEYS
             id: typeof sanitizeQuestionId === 'function' ? sanitizeQuestionId(q.id, idx + 1) : String(q.id || `q_${idx + 1}`),
             number: Number(q.number) || (idx + 1),
             part: Number(q.part),
+            passageId: q.passageId ? String(q.passageId).replace(/[^a-zA-Z0-9_-]/g, '') : '',
+            passageTitle: q.passageTitle ? stripInlineImageMarkup(String(q.passageTitle)) : '',
+            passageHtml: q.passageHtml ? sanitizeExamStringWithDOMPurify(String(q.passageHtml)) : '',
             text: sanitizeExamStringWithDOMPurify(q.text || ''),
             explanation: q.explanation ? sanitizeExamStringWithDOMPurify(q.explanation) : '',
             image: cleanImg || null,
@@ -11468,11 +12020,22 @@ ANSWER KEYS
         return;
       }
 
+      let lastPreviewPassageId = '';
       container.innerHTML = essayNoticeHTML + currentParsedQuestions.map((q) => {
         const qPart = Number(q.part) || 1;
         let partBadge = '';
         let bodyHTML = '';
         let warnBadge = '';
+        let passagePreviewHTML = '';
+        const qPid = q.passageId ? String(q.passageId) : '';
+        if (qPid && q.passageHtml) {
+          if (qPid !== lastPreviewPassageId) {
+            lastPreviewPassageId = qPid;
+            passagePreviewHTML = buildExamPassageCardHTML(q, currentParsedQuestions, 'prev');
+          }
+        } else {
+          lastPreviewPassageId = '';
+        }
 
         if (qPart === 1) {
           partBadge = `<span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700 text-[11px] font-bold">Phần 1 • 4 lựa chọn</span>`;
@@ -11515,13 +12078,13 @@ ANSWER KEYS
           ? `<div class="mt-2"><img src="${safeImgUrl}" class="max-h-72 w-auto max-w-full rounded-xl border border-pink-200 bg-white p-1 object-contain cursor-zoom-in" alt="Minh họa câu hỏi" onclick="openExamImageZoom(this)" /></div>`
           : '';
 
-        return `
+        return `${passagePreviewHTML}
           <div class="p-4 rounded-2xl bg-slate-50/80 border border-pink-100 space-y-1.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="text-xs font-bold text-pink-600">Câu ${escapeHTML(String(q.number))}</span>
               <div class="flex items-center gap-1.5 flex-wrap">${warnBadge}${partBadge}</div>
             </div>
-            <div class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed whitespace-pre-line break-words">${formatSafeExamHTML(q.text)}</div>
+            ${String(q.text || '').trim() ? `<div class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed whitespace-pre-line break-words">${formatSafeExamHTML(q.text)}</div>` : ''}
             ${imgHTML}
             ${bodyHTML}
           </div>
@@ -14430,11 +14993,11 @@ ANSWER KEYS
       setTxt('report-integrity-seal', res.integritySeal || computeResultIntegritySeal(res));
 
       const bd = computeResultPartBreakdown(res);
-      setTxt('report-part1-score', `${Number(bd.part1.score || 0).toFixed(2)} đ`);
+      setTxt('report-part1-score', bd.part1.total > 0 ? `${Number(bd.part1.score || 0).toFixed(2)} đ` : '—');
       setTxt('report-part1-detail', bd.part1.total > 0 ? `${bd.part1.correct}/${bd.part1.total} câu đúng` : 'Không có câu Phần I');
-      setTxt('report-part2-score', `${Number(bd.part2.score || 0).toFixed(2)} đ`);
+      setTxt('report-part2-score', bd.part2.total > 0 ? `${Number(bd.part2.score || 0).toFixed(2)} đ` : '—');
       setTxt('report-part2-detail', bd.part2.total > 0 ? `${bd.part2.correct}/${bd.part2.total} câu trọn vẹn` : 'Không có câu Phần II');
-      setTxt('report-part3-score', `${Number(bd.part3.score || 0).toFixed(2)} đ`);
+      setTxt('report-part3-score', bd.part3.total > 0 ? `${Number(bd.part3.score || 0).toFixed(2)} đ` : '—');
       setTxt('report-part3-detail', bd.part3.total > 0 ? `${bd.part3.correct}/${bd.part3.total} câu đúng` : 'Không có câu Phần III');
 
       const reportSubj = res.subject || findExamById(res.examId)?.subject || '';

@@ -1108,8 +1108,57 @@
   }
 
   // =========================================================================
-  // 5. XML TABLE PRE-PROCESSING (ANSWER KEY TABLES, 2-COL IMAGE TABLES, OPTION GRIDS)
+  // 5. SHARED PASSAGE HELPERS & XML TABLE PRE-PROCESSING
   // =========================================================================
+  const SHARED_PASSAGE_START_RE = /^(?:(?:[IVX]+|\d+)\s*[\.\)]\s+)?(?:Read\s+the\s+following\s+(?:piece\s+of\s+news|(?:[\w-]+\s+){0,2}(?:advertisement|leaflet|passage|announcement|notice|text|email|letter|article|dialogue|extract|blog|report|brochure|poster|story|conversation|interview))\b|Mark\s+the\s+letter\s+A,\s*B,\s*C\s*,?\s*(?:or|and)\s+D\b|Put\s+the\s+verbs?\b|Give\s+the\s+correct\s+forms?\b|Complete\s+the\s+following\b|Rewrite\s+the\s+following\b|Đọc\s+(?:kỹ\s+)?(?:đoạn\s+văn|đoạn\s+trích|bài\s+đọc|ngữ\s+liệu|thông\s+tin)\b|Dựa\s+vào\s+(?:các\s+)?(?:thông\s+tin|đoạn)\b|Sử\s+dụng\s+(?:các\s+)?thông\s+tin\s+sau\b)/i;
+  const QUESTION_RANGE_HEADER_RE = /^(?:C[aâ]u|B[aà]i|Questions?|Q)\s*\d+\s*(?:[-–—]|to|đến|tới)\s*(?:c[aâ]u\s*)?\d+/i;
+
+  function isNumberedBlankLine(trimmed) {
+    const s = String(trimmed || '').trim();
+    if (!s) return false;
+    return /^\(\s*\d{1,3}\s*\)/.test(s) || /^\d{1,3}\s*[\.\):]\s*(?:_{2,}|\.{3,})/.test(s);
+  }
+
+  function isSectionHeaderLine(trimmed) {
+    const s = String(trimmed || '').trim();
+    if (!s || /^(?:C[aâ]u|B[aà]i|Questions?|Q)\s*\d+\b/i.test(s)) return null;
+    const m = s.match(/^(?:PHẦN|Phần|PHAN|Phan|PART|Part)\s+(III|3|II|2|I|1)\b[\.\:\-\s]*(.*)$/i);
+    if (!m) return null;
+    const tok = m[1].toUpperCase();
+    const part = (tok === 'III' || tok === '3') ? 3 : ((tok === 'II' || tok === '2') ? 2 : 1);
+    return { part, rest: (m[2] || '').trim() };
+  }
+
+  function extractPassageQuestionRange(leadLine) {
+    const s = String(leadLine || '').trim();
+    if (!s) return null;
+    const patterns = [
+      /\bfrom\s+(?:(?:questions?|blanks?|items?|c[aâ]u)\s+)?(\d{1,3})\s+to\s+(?:(?:questions?|blanks?|items?|c[aâ]u)\s+)?(\d{1,3})\b/i,
+      /\btừ\s+(?:c[aâ]u\s+)?(\d{1,3})\s+(?:đến|tới)\s+(?:c[aâ]u\s+)?(\d{1,3})\b/i,
+      /\b(?:questions?|blanks?|c[aâ]u)\s+(\d{1,3})\s*(?:[-–—]|to|đến|tới)\s*(?:c[aâ]u\s+)?(\d{1,3})\b/i
+    ];
+    for (let i = 0; i < patterns.length; i++) {
+      const m = s.match(patterns[i]);
+      if (m) {
+        const start = parseInt(m[1], 10);
+        const end = parseInt(m[2], 10);
+        if (start >= 1 && end >= start && (end - start) <= 100) {
+          return { start, end };
+        }
+      }
+    }
+    return null;
+  }
+
+  function isSharedPassageStart(trimmed) {
+    const s = String(trimmed || '').trim();
+    if (!s) return false;
+    if (/^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?(?:\s|$)/i.test(s) && !QUESTION_RANGE_HEADER_RE.test(s)) {
+      return false;
+    }
+    return SHARED_PASSAGE_START_RE.test(s);
+  }
+
   function getElementPlainText(el) {
     if (!el) return '';
     let out = '';
@@ -1386,7 +1435,25 @@
         }
       }
 
-      // 3. Borderless Option Grid Table (cells containing A., B., C., D. or a), b), c), d))
+      // 3. Single-column framed box tables (advertisements, leaflets, notices, reading passages)
+      const isSingleColBox = rows.length >= 1 && rows.every(r => directChildrenByLocal(r, 'tc').length === 1);
+      if (isSingleColBox) {
+        const hasMultipleParas = rows.some(r => directChildrenByLocal(directChildrenByLocal(r, 'tc')[0], 'p').length > 1) || rows.length > 1;
+        const hasPassageCue = isSharedPassageStart(tableText) || /\(\s*\d{1,3}\s*\)\s*(?:_{2,}|\.{3,}|…)/.test(tableText);
+        if (hasMultipleParas || hasPassageCue || rows.length === 1) {
+          rows.forEach(r => {
+            const tc = directChildrenByLocal(r, 'tc')[0];
+            if (!tc) return;
+            unwrapParagraphsFromCell(tc, xmlDoc).forEach(p => {
+              body.insertBefore(p.cloneNode(true), node);
+            });
+          });
+          body.removeChild(node);
+          return;
+        }
+      }
+
+      // 4. Borderless Option Grid Table (cells containing A., B., C., D. or a), b), c), d))
       if (borderless) {
         const allCellTexts = [];
         rows.forEach(r => directChildrenByLocal(r, 'tc').forEach(tc => allCellTexts.push(getElementPlainText(tc))));
@@ -1552,6 +1619,7 @@
     const questionGroups = [];
     let currentGroup = null;
     let currentPart = 1;
+    let inPassage = false;
     let stopped = false;
 
     const proseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
@@ -1562,30 +1630,46 @@
       if (!trimmed) return;
 
       if (/^(?:BẢNG\s+ĐÁP\s*ÁN|ANSWER\s+KEYS?|ĐÁP\s*ÁN\s+PHẦN\s*(?:III|3)|HƯỚNG\s+DẪN\s+CHẤM)\b/i.test(trimmed)) {
+        currentGroup = null;
+        inPassage = false;
         stopped = true;
         return;
       }
       if (/^(?:PHẦN|Phần)\s+(?:IV|4|TỰ\s*LUẬN)\b/i.test(trimmed)) {
+        currentGroup = null;
+        inPassage = false;
         stopped = true;
         return;
       }
-      if (/^(?:PHẦN|Phần)\s+(?:II|2)\b/i.test(trimmed)) {
-        currentPart = 2;
+      const sec = isSectionHeaderLine(trimmed);
+      if (sec) {
+        currentPart = sec.part;
+        currentGroup = null;
+        inPassage = Boolean(sec.rest && isSharedPassageStart(sec.rest));
         return;
       }
-      if (/^(?:PHẦN|Phần)\s+(?:III|3)\b/i.test(trimmed)) {
-        currentPart = 3;
+      if (isSharedPassageStart(trimmed)) {
+        currentGroup = null;
+        inPassage = true;
         return;
       }
-      if (/^(?:PHẦN|Phần)\s+(?:I|1)\b/i.test(trimmed)) {
-        currentPart = 1;
+      if (isNumberedBlankLine(trimmed) || QUESTION_RANGE_HEADER_RE.test(trimmed)) {
         return;
       }
 
-      const qMatch = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?/i) ||
-        trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s+\S/);
+      let qMatch = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?(?:\s|$)/i);
+      if (!qMatch) {
+        const nm = trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s+(\S.*)$/);
+        if (nm && !/^(?:_{2,}|\.{3,})/.test(nm[2])) {
+          const hasInlineOptA = /^\*?\s*A\s*[\.\)]/.test(nm[2]);
+          if (!inPassage || hasInlineOptA) {
+            qMatch = nm;
+          }
+        }
+      }
 
       if (qMatch) {
+        inPassage = false;
         currentGroup = {
           part: currentPart,
           origNum: parseInt(qMatch[1], 10),
@@ -1609,7 +1693,7 @@
         if (trimmedStartIdx === -1) return;
 
         // Find MCQ options A. B. C. D.
-        const mcqMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+        const mcqMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
         const validMcq = [];
         mcqMatches.forEach(m => {
           const ws = m[1] || '';
@@ -1623,7 +1707,9 @@
           }
         });
 
-        if (validMcq.length >= 2 || (validMcq.length === 1 && validMcq[0].pos === trimmedStartIdx)) {
+        const prefixBetween = validMcq.length > 0 ? text.slice(trimmedStartIdx, validMcq[0].pos).trim() : '';
+        const isOnlyQPrefix = /^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?$/i.test(prefixBetween) || /^\d{1,3}\s*[\.\)\:]$/.test(prefixBetween);
+        if (validMcq.length >= 2 || (validMcq.length === 1 && (validMcq[0].pos === trimmedStartIdx || isOnlyQPrefix))) {
           for (let k = 0; k < validMcq.length; k++) {
             const startPos = validMcq[k].pos;
             const endPos = k + 1 < validMcq.length ? validMcq[k + 1].pos : text.length;
@@ -1914,7 +2000,9 @@
         out.flat[qNum] = val;
         out.sequential.push({ keyNum: qNum, val });
 
-        if ((activePart === 1 || activePart === 0) && /^[A-D]$/i.test(val)) {
+        if (activePart === 3) {
+          out.part3[qNum] = val;
+        } else if ((activePart === 1 || activePart === 0) && /^[A-D]$/i.test(val)) {
           out.part1[qNum] = val.toUpperCase();
         } else if (/^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(val)) {
           const arr = val.replace(/[^ĐDSFTđdsft]/g, '').toUpperCase().split('').map(c => c === 'Đ' || c === 'D' || c === 'T');
@@ -2006,7 +2094,7 @@
     let bodyText = withoutEssay;
 
     // Extract bottom answer key block
-    const bottomBlockRe = /(?:^|\n)[ \t]*(?:ANSWER\s+KEYS?|BẢNG\s+ĐÁP\s*ÁN(?:\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))?|ĐÁP\s*ÁN(?:\s+(?:CHI\s+TIẾT|THAM\s+KHẢO|PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN)))?)\s*[:\-]?\s*(?:\n|\s+)([\s\S]*)$/i;
+    const bottomBlockRe = /(?:^|\n)[ \t]*(?:ANSWER\s+KEYS?(?:\s*[\(\-–—][^\n]*?)?|BẢNG\s+ĐÁP\s*ÁN(?:\s+PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN))?|ĐÁP\s*ÁN(?:\s+(?:CHI\s+TIẾT|THAM\s+KHẢO|PHẦN\s*(?:III|3|TRẢ\s*LỜI\s*NGẮN)))?)\s*[:\-]?\s*(?:\n|\s+)([\s\S]*)$/i;
     const mBottom = bodyText.match(bottomBlockRe);
     let bottomParsed = { part1: {}, part2: {}, part3: {}, flat: {}, sequential: [] };
     if (mBottom) {
@@ -2022,34 +2110,131 @@
       sequential: bottomParsed.sequential || []
     };
 
-    // Parse blocks and preserve original section context
+    // Parse blocks, shared reading passages, and preserve original section context
     const rawLines = bodyText.split('\n');
     const blocks = [];
     let curBlock = null;
     let hintPart = 0;
+    let collectingPassage = null;
+    let activePassage = null;
+    let passageSeq = 0;
+    let lastQNum = 0;
 
     rawLines.forEach(line => {
       const trimmed = line.trim();
       if (!trimmed) return;
-      if (/^(?:PHẦN|Phần)\s+(?:I|1)\b/i.test(trimmed)) { hintPart = 1; return; }
-      if (/^(?:PHẦN|Phần)\s+(?:II|2)\b/i.test(trimmed)) { hintPart = 2; return; }
-      if (/^(?:PHẦN|Phần)\s+(?:III|3)\b/i.test(trimmed)) { hintPart = 3; return; }
 
-      let qm = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?\s*(.*)$/i);
+      const sec = isSectionHeaderLine(trimmed);
+      if (sec) {
+        if (curBlock) {
+          blocks.push(curBlock);
+          curBlock = null;
+        }
+        hintPart = sec.part;
+        collectingPassage = null;
+        activePassage = null;
+        if (sec.rest && isSharedPassageStart(sec.rest)) {
+          collectingPassage = {
+            id: 'p_' + (++passageSeq),
+            partHint: hintPart,
+            range: extractPassageQuestionRange(sec.rest),
+            shiftOffset: null,
+            lines: [sec.rest]
+          };
+        }
+        return;
+      }
+
+      if (isSharedPassageStart(trimmed)) {
+        if (collectingPassage && !curBlock) {
+          collectingPassage.lines.push(trimmed);
+          if (!collectingPassage.range) {
+            collectingPassage.range = extractPassageQuestionRange(trimmed);
+          }
+          return;
+        }
+        if (curBlock) {
+          blocks.push(curBlock);
+          curBlock = null;
+        }
+        activePassage = null;
+        collectingPassage = {
+          id: 'p_' + (++passageSeq),
+          partHint: hintPart,
+          range: extractPassageQuestionRange(trimmed),
+          shiftOffset: null,
+          lines: [trimmed]
+        };
+        return;
+      }
+
+      if (isNumberedBlankLine(trimmed) || QUESTION_RANGE_HEADER_RE.test(trimmed)) {
+        if (collectingPassage) collectingPassage.lines.push(trimmed);
+        else if (curBlock) curBlock.lines.push(line);
+        return;
+      }
+
+      let qm = null;
+      if (!QUESTION_RANGE_HEADER_RE.test(trimmed)) {
+        qm = trimmed.match(/^(?:C[aâ]u|B[aà]i|Question|Q)\s*(\d+)\s*[\.\:\)\-]?\s*(.*)$/i);
+      }
       if (!qm) {
         const nm = trimmed.match(/^(\d{1,3})\s*(?:\.(?!\d)|[\)\:])\s*(.+)$/);
         if (nm) {
           const cand = parseInt(nm[1], 10);
-          if (!curBlock || cand === curBlock.origNum + 1 || cand === 1) qm = nm;
+          const rest = (nm[2] || '').trim();
+          const looksLikeBlank = /^(?:_{2,}|\.{3,})/.test(rest);
+          if (!looksLikeBlank) {
+            if (collectingPassage) {
+              const rangeMatch = collectingPassage.range && cand === collectingPassage.range.start;
+              const noRangeMatch = !collectingPassage.range && (
+                hintPart === 3 ? (cand === lastQNum + 1 || cand === 1) : /^\*?\s*A\s*[\.\)]/.test(rest)
+              );
+              if (rangeMatch || noRangeMatch) qm = nm;
+            } else if (!curBlock || cand === curBlock.origNum + 1 || cand === 1) {
+              qm = nm;
+            }
+          }
         }
       }
+
       if (qm) {
         if (curBlock) blocks.push(curBlock);
+        const origNum = parseInt(qm[1], 10);
+        lastQNum = origNum;
+        if (collectingPassage) {
+          activePassage = collectingPassage;
+          collectingPassage = null;
+        }
+        let attachedPassage = null;
+        if (activePassage) {
+          if (activePassage.range) {
+            if (activePassage.shiftOffset === null) {
+              activePassage.shiftOffset = (origNum >= activePassage.range.start && origNum <= activePassage.range.end)
+                ? 0
+                : (origNum === 1 ? (1 - activePassage.range.start) : 0);
+            }
+            const adjStart = activePassage.range.start + activePassage.shiftOffset;
+            const adjEnd = activePassage.range.end + activePassage.shiftOffset;
+            if (origNum >= adjStart && origNum <= adjEnd) {
+              attachedPassage = activePassage;
+            } else {
+              activePassage = null;
+            }
+          } else if (activePassage.partHint === hintPart) {
+            attachedPassage = activePassage;
+          } else {
+            activePassage = null;
+          }
+        }
         curBlock = {
-          origNum: parseInt(qm[1], 10),
+          origNum,
           hintPart,
+          passage: attachedPassage,
           lines: [qm[2] || '']
         };
+      } else if (collectingPassage) {
+        collectingPassage.lines.push(trimmed);
       } else if (curBlock) {
         curBlock.lines.push(line);
       }
@@ -2090,7 +2275,7 @@
         if (inSol) return;
 
         // Inline MCQ split (Tab or 2+ spaces)
-        const inlineMcq = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])/g)];
+        const inlineMcq = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
         const validMcqPos = [];
         inlineMcq.forEach(m => {
           const ws = m[1] || '';
@@ -2101,7 +2286,7 @@
             validMcqPos.push(pos);
           }
         });
-        if (validMcqPos.length >= 2) {
+        if (validMcqPos.length >= 2 && !(blk.hintPart === 3 && validMcqPos[0] > 0)) {
           const firstChar = line.slice(validMcqPos[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
           if (firstChar === 'A' || firstChar === 'C' || mcqOptions.length > 0) {
             const prefix = line.slice(0, validMcqPos[0]).trim();
@@ -2194,6 +2379,7 @@
         questions.push({
           part: 1,
           origNum: blk.origNum,
+          passage: blk.passage || null,
           stem: stemText,
           options: mcqOptions,
           source
@@ -2221,6 +2407,7 @@
         questions.push({
           part: 2,
           origNum: blk.origNum,
+          passage: blk.passage || null,
           stem: stemText,
           statements: tfStatements,
           source
@@ -2230,6 +2417,7 @@
         questions.push({
           part: 3,
           origNum: blk.origNum,
+          passage: blk.passage || null,
           stem: stemText,
           shortAnswer: shortAns,
           source: shortAns ? 'star' : ''
@@ -2245,39 +2433,61 @@
       return s !== '' && !/^[A-D]$/i.test(s) && !/^(?:[ĐDSFTđdsft][\s,\-\/|;]*){4}$/i.test(s);
     };
     const p3SeqKeys = mergedKeys.sequential.filter(k => isShortVal(k.val));
+    const hasAnyAbsOverlap = p3SeqKeys.some(k => p3Nums.has(k.keyNum)) ||
+      part3Questions.some(q => isShortVal(mergedKeys.part3[q.origNum]) || isShortVal(mergedKeys.flat[q.origNum]));
+    const isRelativeKeyScheme =
+      part3Questions.length > 0 &&
+      p3SeqKeys.length > 0 &&
+      !hasAnyAbsOverlap &&
+      p3SeqKeys[0].keyNum === 1 &&
+      !p3Nums.has(1);
 
     part3Questions.forEach((q, idxInP3) => {
       if (q.shortAnswer) return;
-      const fromPart3Map = mergedKeys.part3[q.origNum];
-      if (fromPart3Map && isShortVal(fromPart3Map)) {
-        q.shortAnswer = String(fromPart3Map).trim();
-        q.source = 'tableKey';
+      if (!isRelativeKeyScheme) {
+        const fromPart3Map = mergedKeys.part3[q.origNum];
+        const fromFlatMap = mergedKeys.flat[q.origNum];
+        const exactVal = isShortVal(fromPart3Map) ? fromPart3Map : (isShortVal(fromFlatMap) ? fromFlatMap : '');
+        if (exactVal) {
+          q.shortAnswer = String(exactVal).trim();
+          q.source = 'tableKey';
+        }
         return;
       }
       const relIdx = idxInP3 + 1;
-      if (mergedKeys.part3[relIdx] && !p3Nums.has(1) && isShortVal(mergedKeys.part3[relIdx])) {
+      if (isShortVal(mergedKeys.part3[relIdx])) {
         q.shortAnswer = String(mergedKeys.part3[relIdx]).trim();
         q.source = 'tableKey';
-        return;
-      }
-      if (p3SeqKeys[idxInP3] && isShortVal(p3SeqKeys[idxInP3].val)) {
+      } else if (p3SeqKeys[idxInP3] && isShortVal(p3SeqKeys[idxInP3].val)) {
         q.shortAnswer = String(p3SeqKeys[idxInP3].val).trim();
         q.source = 'tableKey';
       }
     });
 
-    // Build normalized 3-part Azota output text
+    // Build normalized 3-part Azota output text (preserving shared passages in place)
     const p1List = questions.filter(q => q.part === 1);
     const p2List = questions.filter(q => q.part === 2);
     const p3List = questions.filter(q => q.part === 3);
 
     const outLines = [];
     let seqNum = 1;
+    let lastEmittedPassageId = '';
+    const emitPassageIfNeeded = (q) => {
+      if (!q || !q.passage || !q.passage.lines || q.passage.lines.length === 0) {
+        lastEmittedPassageId = '';
+        return;
+      }
+      if (q.passage.id === lastEmittedPassageId) return;
+      lastEmittedPassageId = q.passage.id;
+      outLines.push(restoreTokens(q.passage.lines.join('\n')).trim());
+      outLines.push('');
+    };
 
     if (p1List.length > 0) {
       outLines.push('PHẦN I. Trắc nghiệm nhiều lựa chọn');
       p1List.forEach(q => {
-        outLines.push(`Câu ${seqNum++}. ${q.stem}`);
+        emitPassageIfNeeded(q);
+        outLines.push(q.stem ? `Câu ${seqNum++}. ${q.stem}` : `Câu ${seqNum++}.`);
         q.options.forEach(o => {
           outLines.push(`${o.isCorrect ? '*' : ''}${o.label}. ${o.text}`);
         });
@@ -2288,7 +2498,8 @@
     if (p2List.length > 0) {
       outLines.push('PHẦN II. Trắc nghiệm Đúng/Sai');
       p2List.forEach(q => {
-        outLines.push(`Câu ${seqNum++}. ${q.stem}`);
+        emitPassageIfNeeded(q);
+        outLines.push(q.stem ? `Câu ${seqNum++}. ${q.stem}` : `Câu ${seqNum++}.`);
         q.statements.forEach(st => {
           outLines.push(`${st.isTrue ? '*' : ''}${st.label}) ${st.text}`);
         });
@@ -2300,8 +2511,9 @@
     if (p3List.length > 0) {
       outLines.push('PHẦN III. Trắc nghiệm trả lời ngắn');
       p3List.forEach(q => {
+        emitPassageIfNeeded(q);
         const currentQNum = seqNum++;
-        outLines.push(`Câu ${currentQNum}. ${q.stem}`);
+        outLines.push(q.stem ? `Câu ${currentQNum}. ${q.stem}` : `Câu ${currentQNum}.`);
         outLines.push('');
         if (q.shortAnswer) {
           answerKeysOut.push(`${currentQNum}. ${q.shortAnswer}`);
