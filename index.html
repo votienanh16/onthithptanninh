@@ -606,7 +606,8 @@
 
     /* KaTeX font & mobile safe-wrap / horizontal scroll safety */
     .katex {
-      font-size: 1.06em !important;
+      font-size: 1.05em !important;
+      font-weight: 400 !important;
       max-width: 100%;
       white-space: normal !important;
       overflow-wrap: break-word;
@@ -1353,19 +1354,85 @@
       color: #ffffff !important;
     }
 
-    /* Inline formula images from Word/Azota (.docx) */
+    /* Academic Serif Typography for Exam Room Content Only (Header/UI keeps Quicksand) */
+    #tab-exam [id^="exam-qcard-"] > div.whitespace-pre-line,
+    #tab-exam .option-card-3d > span:not(.option-badge),
+    #tab-exam [id^="exam-qcard-"] .space-y-2\.5 > div > div:first-child,
+    #tab-exam [id^="exam-qcard-"] input[type="text"],
+    #tab-exam [id^="exam-qcard-"] .drawer-reveal-spring span.underline,
+    #tab-exam [id^="exam-qcard-"] .drawer-reveal-spring span.rounded,
+    #tab-exam .exam-passage-body,
+    #tab-exam .exam-passage-body .passage-lead,
+    #tab-exam .exam-passage-body .passage-para,
+    #tab-exam .exam-passage-body .passage-heading,
+    #tab-exam .exam-table-safe {
+      font-family: 'Times New Roman', Times, 'STIX Two Text', Georgia, serif !important;
+      font-size: 17px !important;
+      line-height: 1.65 !important;
+      font-weight: 400 !important;
+      letter-spacing: normal;
+    }
+
+    #tab-exam [id^="exam-qcard-"] > div.whitespace-pre-line strong,
+    #tab-exam [id^="exam-qcard-"] > div.whitespace-pre-line b,
+    #tab-exam .option-card-3d > span:not(.option-badge) strong,
+    #tab-exam .option-card-3d > span:not(.option-badge) b,
+    #tab-exam [id^="exam-qcard-"] .space-y-2\.5 > div > div:first-child strong,
+    #tab-exam [id^="exam-qcard-"] .space-y-2\.5 > div > div:first-child b,
+    #tab-exam .exam-passage-body .passage-heading {
+      font-family: inherit !important;
+      font-weight: 600 !important;
+    }
+
+    /* Inline formula images from Word/MathType (.docx) - strictly inline, no card/border/shadow */
+    img.inline-formula,
     .inline-formula {
-      display: inline-block;
-      vertical-align: middle;
-      max-height: 2.4em;
-      height: auto;
+      display: inline-block !important;
+      vertical-align: middle !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 2px !important;
+      width: auto !important;
       max-width: 100%;
-      margin: 0 2px;
       object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    img.inline-formula:not([style*="height"]),
+    .inline-formula:not([style*="height"]) {
+      height: auto;
+      max-height: 1.45em;
+    }
+
+    img.inline-formula.inline-formula-tall:not([style*="height"]),
+    .inline-formula.inline-formula-tall:not([style*="height"]) {
+      height: auto;
+      max-height: 2.8em;
+    }
+
+    img.inline-formula[style*="height"],
+    .inline-formula[style*="height"] {
+      max-height: 7.5em;
+    }
+
+    /* Keep floating Back-to-Top button above all exam cards & images */
+    #tab-exam [id^="exam-qcard-"],
+    #tab-exam .option-card-3d,
+    #tab-exam .exam-passage-card {
+      isolation: isolate;
+    }
+
+    #btn-back-to-top {
+      z-index: 45 !important;
     }
 
     /* Full-size illustration / diagram / chart images inside exam questions */
-    .exam-illustration {
+    .exam-illustration,
+    .exam-figure {
       display: block;
       max-width: 100%;
       width: auto;
@@ -1381,24 +1448,42 @@
       cursor: zoom-in;
     }
 
-    button .exam-illustration {
+    button .exam-illustration,
+    button .exam-figure {
       max-height: 220px;
       margin: 0.4rem auto;
       cursor: pointer;
     }
 
     @media (max-width: 640px) {
+      #tab-exam [id^="exam-qcard-"] > div.whitespace-pre-line,
+      #tab-exam .option-card-3d > span:not(.option-badge),
+      #tab-exam [id^="exam-qcard-"] .space-y-2\.5 > div > div:first-child,
+      #tab-exam [id^="exam-qcard-"] input[type="text"],
+      #tab-exam [id^="exam-qcard-"] .drawer-reveal-spring span.underline,
+      #tab-exam [id^="exam-qcard-"] .drawer-reveal-spring span.rounded,
+      #tab-exam .exam-passage-body,
+      #tab-exam .exam-passage-body .passage-lead,
+      #tab-exam .exam-passage-body .passage-para,
+      #tab-exam .exam-passage-body .passage-heading,
+      #tab-exam .exam-table-safe {
+        font-size: 16px !important;
+        line-height: 1.65 !important;
+      }
+
+      img.inline-formula,
       .inline-formula {
-        max-height: 2.1em;
         max-width: calc(100% - 8px);
       }
 
-      .exam-illustration {
+      .exam-illustration,
+      .exam-figure {
         max-height: 320px;
         margin: 0.5rem auto;
       }
 
-      button .exam-illustration {
+      button .exam-illustration,
+      button .exam-figure {
         max-height: 180px;
       }
     }
@@ -2125,13 +2210,22 @@
         color: inherit;
       }
 
-      html[data-theme="dark"] .inline-formula {
-        background-color: rgba(248, 250, 252, 0.94);
-        padding: 1px 5px;
-        border-radius: 0.375rem;
+      html[data-theme="dark"] img.inline-formula,
+      html[data-theme="dark"] .inline-formula,
+      .option-card-3d.is-selected img.inline-formula,
+      .option-card-3d.is-selected .inline-formula {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        filter: invert(1) hue-rotate(180deg);
+        mix-blend-mode: screen;
       }
 
       html[data-theme="dark"] .exam-illustration,
+      html[data-theme="dark"] .exam-figure,
       html[data-theme="dark"] #tab-exam img:not(.inline-formula),
       html[data-theme="dark"] #tab-result img:not(.inline-formula),
       html[data-theme="dark"] #tab-vault img:not(.inline-formula),
@@ -2701,7 +2795,8 @@
     }
 
     /* Content imagery & tables */
-    .exam-illustration {
+    .exam-illustration,
+    .exam-figure {
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-card);
     }
@@ -8758,14 +8853,42 @@ ANSWER KEYS
       return '';
     }
 
+    function sanitizeFormulaImgStyle(rawStyle) {
+      if (!rawStyle || typeof rawStyle !== 'string') return '';
+      const out = [];
+      const decls = rawStyle.split(';');
+      for (let i = 0; i < decls.length; i++) {
+        const part = decls[i].trim();
+        if (!part) continue;
+        const colonIdx = part.indexOf(':');
+        if (colonIdx === -1) continue;
+        const prop = part.slice(0, colonIdx).trim().toLowerCase();
+        const val = part.slice(colonIdx + 1).trim();
+        if (prop === 'height') {
+          if (/^\d+(?:\.\d+)?(?:px|em|rem|pt)$/i.test(val) || /^calc\(\s*\d+(?:\.\d+)?\s*\*\s*\d+(?:\.\d+)?px\s*\)$/i.test(val)) {
+            out.push(`height:${val}`);
+          }
+        } else if (prop === 'vertical-align') {
+          if (/^(?:middle|baseline|sub|super|text-bottom|text-top|-?\d+(?:\.\d+)?(?:px|em|rem|%))$/i.test(val)) {
+            out.push(`vertical-align:${val}`);
+          }
+        }
+      }
+      return out.length > 0 ? out.join(';') + ';' : '';
+    }
+
     function autoSizeExamImage(imgEl) {
       if (!imgEl || !imgEl.classList) return;
+      if (!imgEl.classList.contains('inline-formula')) return;
+      const inlineStyle = imgEl.getAttribute('style') || '';
+      if (/\bheight\s*:/i.test(inlineStyle)) {
+        imgEl.classList.remove('inline-formula-tall');
+        return;
+      }
       const nw = Number(imgEl.naturalWidth || 0);
       const nh = Number(imgEl.naturalHeight || 0);
-      if (nh > 90 || nw > 280) {
-        imgEl.classList.remove('inline-formula');
-        imgEl.classList.add('exam-illustration');
-        imgEl.alt = 'Hình minh họa';
+      if (nh >= 34 && (nh <= 76 || (nw > 0 && (nw / nh) >= 0.45 && (nw / nh) <= 2.3))) {
+        imgEl.classList.add('inline-formula-tall');
       }
     }
 
@@ -8800,21 +8923,25 @@ ANSWER KEYS
         return `\uE000SE_${nonce}_${idx}\uE001`;
       };
 
-      // 1. Preserve valid <img ... src="data:image/..." ...> with automatic illustration sizing
-      str = str.replace(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (full, dqSrc, sqSrc) => {
-        const safeSrc = sanitizeImageUrl(dqSrc || sqSrc || '');
+      // 1. Preserve valid <img ... src="data:image/..." ...> with safe inline formula height or illustration framing
+      str = str.replace(/<img\b([^>]*)>/gi, (full, attrs) => {
+        const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const safeSrc = sanitizeImageUrl((srcMatch && (srcMatch[1] || srcMatch[2])) || '');
         if (!safeSrc) return '';
-        const isIllus = /\bexam-illustration\b/i.test(full);
-        const cls = isIllus ? 'exam-illustration' : 'inline-formula';
-        const alt = isIllus ? 'Hình minh họa' : 'Công thức';
-        return pushToken(`<img src="${safeSrc}" class="${cls}" alt="${alt}" onload="autoSizeExamImage(this)" onclick="openExamImageZoom(this)" />`);
+        const isIllus = /\b(?:exam-illustration|exam-figure)\b/i.test(attrs);
+        if (isIllus) {
+          return pushToken(`<img src="${safeSrc}" class="exam-illustration exam-figure" alt="Hình minh họa" onclick="openExamImageZoom(this)" />`);
+        }
+        const styleMatch = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const safeStyle = sanitizeFormulaImgStyle((styleMatch && (styleMatch[1] || styleMatch[2])) || '');
+        return pushToken(`<img src="${safeSrc}" class="inline-formula"${safeStyle ? ` style="${escapeHTML(safeStyle)}"` : ''} alt="Công thức" onload="autoSizeExamImage(this)" />`);
       });
 
       // 2. Convert [IMG:...] markers into full-size question illustrations
       str = str.replace(/\[IMG:\s*([^\]]+?)\s*\]/gi, (full, rawUrl) => {
         const safeSrc = sanitizeImageUrl(rawUrl || '');
         if (!safeSrc) return '';
-        return pushToken(`<img src="${safeSrc}" class="exam-illustration" alt="Hình minh họa" onclick="openExamImageZoom(this)" />`);
+        return pushToken(`<img src="${safeSrc}" class="exam-illustration exam-figure" alt="Hình minh họa" onclick="openExamImageZoom(this)" />`);
       });
 
       // 3. Preserve safe <sup> / <sub> / <table> tags (stripping any dangerous attributes, balancing dangling tags)
@@ -10942,12 +11069,16 @@ ANSWER KEYS
 
       // 0. Protect inline <img> tags (formula PNG/JPG or illustrations) from accidental A./a) base64 regex hits
       const inlineImgTokens = [];
-      const tokenizeInlineImg = (url, isIllustration = false) => {
+      const tokenizeInlineImg = (url, isIllustration = false, rawStyle = '') => {
         const safeUrl = sanitizeImageUrl(url);
         if (!safeUrl) return '';
         const idx = inlineImgTokens.length;
-        const imgCls = isIllustration ? 'exam-illustration' : 'inline-formula';
-        inlineImgTokens.push(`<img src="${safeUrl}" class="${imgCls}">`);
+        if (isIllustration) {
+          inlineImgTokens.push(`<img src="${safeUrl}" class="exam-illustration exam-figure">`);
+        } else {
+          const safeStyle = sanitizeFormulaImgStyle(rawStyle);
+          inlineImgTokens.push(`<img src="${safeUrl}" class="inline-formula"${safeStyle ? ` style="${escapeHTML(safeStyle)}"` : ''}>`);
+        }
         return `@@AZOTA_IMG_${idx}@@`;
       };
       const restoreInlineImgs = (str) => {
@@ -10958,8 +11089,14 @@ ANSWER KEYS
         }).trim();
       };
 
-      let preprocessed = normalized.replace(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (full, dqSrc, sqSrc) => {
-        return tokenizeInlineImg(dqSrc || sqSrc || '', /\bexam-illustration\b/i.test(full));
+      let preprocessed = normalized.replace(/<img\b([^>]*)>/gi, (full, attrs) => {
+        const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const styleMatch = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        return tokenizeInlineImg(
+          (srcMatch && (srcMatch[1] || srcMatch[2])) || '',
+          /\b(?:exam-illustration|exam-figure)\b/i.test(attrs),
+          (styleMatch && (styleMatch[1] || styleMatch[2])) || ''
+        );
       });
       preprocessed = preprocessed.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tblHtml) => {
         if (/Câu\s*\d+/i.test(tblHtml)) return tblHtml;
@@ -11626,21 +11763,32 @@ ANSWER KEYS
       if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
         clean = window.DOMPurify.sanitize(protectedMath, {
           ALLOWED_TAGS: ['img', 'sup', 'sub', 'br', 'b', 'strong', 'i', 'em', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'p', 'div', 'span'],
-          ALLOWED_ATTR: ['src', 'class', 'alt', 'colspan', 'rowspan'],
+          ALLOWED_ATTR: ['src', 'class', 'style', 'alt', 'colspan', 'rowspan'],
           ALLOW_DATA_ATTR: false,
           FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'svg', 'math', 'style', 'link'],
-          FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'style'],
-          ALLOWED_URI_REGEXP: /^(?:https?:|data:image\/(?:png|jpeg|jpg|gif|webp|bmp);base64,)/i
+          FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus'],
+          ALLOWED_URI_REGEXP: /^(?:https?:|data:image\/(?:png|jpeg|jpg|gif|webp|bmp)(?:;charset=[^;]+)?;base64,)/i
         });
       }
 
-      // Enforce raster-only data:image/ or https:// on every <img> and keep only safe classes
+      // Strip inline style from non-<img> tags while keeping whitelisted height/vertical-align on inline-formula <img>
+      clean = clean.replace(/<(?!img\b)([a-zA-Z0-9]+)\b([^>]*)>/gi, (_m, tag, attrs) => {
+        const strippedAttrs = attrs.replace(/\s+\bstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        return `<${tag}${strippedAttrs}>`;
+      });
+
+      // Enforce raster-only data:image/ or https:// on every <img> and keep only safe classes/styles
       clean = clean.replace(/<img\b([^>]*)>/gi, (full, attrs) => {
         const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
         const safeSrc = sanitizeImageUrl((srcMatch && (srcMatch[1] || srcMatch[2])) || '');
         if (!safeSrc) return '';
-        const cls = /\bexam-illustration\b/i.test(attrs) ? 'exam-illustration' : 'inline-formula';
-        return `<img src="${safeSrc}" class="${cls}">`;
+        const isIllus = /\b(?:exam-illustration|exam-figure)\b/i.test(attrs);
+        if (isIllus) {
+          return `<img src="${safeSrc}" class="exam-illustration exam-figure">`;
+        }
+        const styleMatch = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        const safeStyle = sanitizeFormulaImgStyle((styleMatch && (styleMatch[1] || styleMatch[2])) || '');
+        return `<img src="${safeSrc}" class="inline-formula"${safeStyle ? ` style="${escapeHTML(safeStyle)}"` : ''}>`;
       });
 
       return clean;
@@ -12198,8 +12346,12 @@ ANSWER KEYS
       if (tag === 'IMG') {
         const src = (node.getAttribute('src') || '').trim();
         if (!src) return '';
-        const imgClass = node.getAttribute('class') === 'exam-illustration' ? 'exam-illustration' : 'inline-formula';
-        return `<img src="${src}" class="${imgClass}">`;
+        const rawCls = node.getAttribute('class') || '';
+        if (/\b(?:exam-illustration|exam-figure)\b/i.test(rawCls)) {
+          return `<img src="${src}" class="exam-illustration exam-figure">`;
+        }
+        const safeStyle = sanitizeFormulaImgStyle(node.getAttribute('style') || '');
+        return `<img src="${src}" class="inline-formula"${safeStyle ? ` style="${escapeHTML(safeStyle)}"` : ''}>`;
       }
       if (tag === 'BR') return '\n';
 

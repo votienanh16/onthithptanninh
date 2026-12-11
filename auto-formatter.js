@@ -582,6 +582,30 @@
     return '';
   }
 
+  function sanitizeFormulaImgStyle(rawStyle) {
+    if (!rawStyle || typeof rawStyle !== 'string') return '';
+    const out = [];
+    const decls = rawStyle.split(';');
+    for (let i = 0; i < decls.length; i++) {
+      const part = decls[i].trim();
+      if (!part) continue;
+      const colonIdx = part.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = part.slice(0, colonIdx).trim().toLowerCase();
+      const val = part.slice(colonIdx + 1).trim();
+      if (prop === 'height') {
+        if (/^\d+(?:\.\d+)?(?:px|em|rem|pt)$/i.test(val) || /^calc\(\s*\d+(?:\.\d+)?\s*\*\s*\d+(?:\.\d+)?px\s*\)$/i.test(val)) {
+          out.push(`height:${val}`);
+        }
+      } else if (prop === 'vertical-align') {
+        if (/^(?:middle|baseline|sub|super|text-bottom|text-top|-?\d+(?:\.\d+)?(?:px|em|rem|%))$/i.test(val)) {
+          out.push(`vertical-align:${val}`);
+        }
+      }
+    }
+    return out.length > 0 ? out.join(';') + ';' : '';
+  }
+
   function sanitizeExamHtml(rawHtml) {
     if (rawHtml === null || rawHtml === undefined) return '';
     const str = String(rawHtml);
@@ -597,10 +621,10 @@
           'b', 'strong', 'i', 'em', 'u',
           'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td'
         ],
-        ALLOWED_ATTR: ['src', 'class', 'alt', 'colspan', 'rowspan'],
+        ALLOWED_ATTR: ['src', 'class', 'style', 'alt', 'colspan', 'rowspan'],
         ALLOW_DATA_ATTR: false,
         FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'svg', 'math', 'style', 'link', 'form', 'input'],
-        FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'style'],
+        FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onfocus'],
         ALLOWED_URI_REGEXP: /^(?:https?:|data:image\/(?:png|jpeg|jpg|gif|webp|bmp)(?:;charset=[^;]+)?;base64,)/i
       });
     } else {
@@ -609,12 +633,26 @@
         .replace(/\bon\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     }
 
+    // Strip inline style from all elements except <img> (which is further whitelisted below)
+    clean = clean.replace(/<(?!img\b)([a-zA-Z0-9]+)\b([^>]*)>/gi, function (_m, tag, attrs) {
+      const strippedAttrs = attrs.replace(/\s+\bstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      return `<${tag}${strippedAttrs}>`;
+    });
+
     clean = clean.replace(/<img\b([^>]*)>/gi, function (_full, attrs) {
       const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
       const safeSrc = sanitizeImageDataOrHttps((srcMatch && (srcMatch[1] || srcMatch[2])) || '');
       if (!safeSrc) return '';
-      const cls = /\bexam-illustration\b/i.test(attrs) ? 'exam-illustration' : 'inline-formula';
-      return `<img src="${escapeText(safeSrc)}" class="${cls}">`;
+      const isIllus = /\b(?:exam-illustration|exam-figure)\b/i.test(attrs);
+      const altMatch = attrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const altVal = altMatch ? (altMatch[1] || altMatch[2] || '') : '';
+      const altAttr = altVal ? ` alt="${escapeText(altVal)}"` : '';
+      if (isIllus) {
+        return `<img src="${escapeText(safeSrc)}" class="exam-illustration exam-figure"${altAttr}>`;
+      }
+      const styleMatch = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const safeStyle = sanitizeFormulaImgStyle((styleMatch && (styleMatch[1] || styleMatch[2])) || '');
+      return `<img src="${escapeText(safeSrc)}" class="inline-formula"${safeStyle ? ` style="${escapeText(safeStyle)}"` : ''}${altAttr}>`;
     });
 
     return clean;
@@ -1890,8 +1928,13 @@
     if (tag === 'IMG') {
       const src = sanitizeImageDataOrHttps(node.getAttribute('src') || '');
       if (!src) return '';
-      const cls = node.getAttribute('class') === 'exam-illustration' ? 'exam-illustration' : 'inline-formula';
-      return `<img src="${src}" class="${cls}">`;
+      const rawCls = node.getAttribute('class') || '';
+      const isIllus = /\b(?:exam-illustration|exam-figure)\b/i.test(rawCls);
+      if (isIllus) {
+        return `<img src="${src}" class="exam-illustration exam-figure">`;
+      }
+      const safeStyle = sanitizeFormulaImgStyle(node.getAttribute('style') || '');
+      return `<img src="${src}" class="inline-formula"${safeStyle ? ` style="${escapeText(safeStyle)}"` : ''}>`;
     }
     if (tag === 'BR') return '\n';
 
@@ -2059,11 +2102,17 @@
     };
 
     // Sanitize whole input HTML elements first while preserving text & line breaks
-    normalized = normalized.replace(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi, (full, dq, sq) => {
-      const safeSrc = sanitizeImageDataOrHttps(dq || sq || '');
+    normalized = normalized.replace(/<img\b([^>]*)>/gi, (full, attrs) => {
+      const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const safeSrc = sanitizeImageDataOrHttps((srcMatch && (srcMatch[1] || srcMatch[2])) || '');
       if (!safeSrc) return '';
-      const cls = /\bexam-illustration\b/i.test(full) ? 'exam-illustration' : 'inline-formula';
-      return pushToken(`<img src="${safeSrc}" class="${cls}">`);
+      const isIllus = /\b(?:exam-illustration|exam-figure)\b/i.test(attrs);
+      if (isIllus) {
+        return pushToken(`<img src="${safeSrc}" class="exam-illustration exam-figure">`);
+      }
+      const styleMatch = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const safeStyle = sanitizeFormulaImgStyle((styleMatch && (styleMatch[1] || styleMatch[2])) || '');
+      return pushToken(`<img src="${safeSrc}" class="inline-formula"${safeStyle ? ` style="${escapeText(safeStyle)}"` : ''}>`);
     });
 
     normalized = normalized.replace(/\[IMG:\s*([^\]]+)\]/gi, (_full, rawUrl) => {
@@ -2568,6 +2617,211 @@
   // =========================================================================
   // 8. JSZIP + MAMMOTH PIPELINE FOR .DOCX FILES
   // =========================================================================
+  function parseXmlCssLengthToPt(numStr, unitStr) {
+    const val = parseFloat(numStr);
+    if (!Number.isFinite(val) || val <= 0) return 0;
+    const u = (unitStr || 'pt').toLowerCase();
+    if (u === 'pt') return val;
+    if (u === 'px') return val * 0.75;
+    if (u === 'in') return val * 72;
+    if (u === 'cm') return val * 28.3465;
+    if (u === 'mm') return val * 2.83465;
+    return val;
+  }
+
+  function findFirstDescendantByLocal(root, nameSet) {
+    if (!root || !root.childNodes) return null;
+    const queue = [root];
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      if (!cur || !cur.childNodes) continue;
+      for (let i = 0; i < cur.childNodes.length; i++) {
+        const ch = cur.childNodes[i];
+        if (ch.nodeType !== 1) continue;
+        if (nameSet.has(localName(ch))) return ch;
+        queue.push(ch);
+      }
+    }
+    return null;
+  }
+
+  function extractXmlImageDimensionsPt(containerEl) {
+    let heightPt = 0;
+    let widthPt = 0;
+    if (!containerEl) return { heightPt, widthPt };
+
+    // Priority 1: <v:shape style="...width:XXpt;height:YYpt...">
+    const allEls = [containerEl, ...Array.from(containerEl.getElementsByTagName('*'))];
+    for (let i = 0; i < allEls.length; i++) {
+      const el = allEls[i];
+      const ln = localName(el);
+      if (ln === 'shape' || ln === 'rect' || ln === 'oval' || ln === 'roundrect') {
+        const styleAttr = el.getAttribute('style') || '';
+        if (styleAttr) {
+          const hm = styleAttr.match(/(?:^|;)\s*height\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*(pt|px|in|cm|mm)?/i);
+          const wm = styleAttr.match(/(?:^|;)\s*width\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*(pt|px|in|cm|mm)?/i);
+          if (hm && !heightPt) heightPt = parseXmlCssLengthToPt(hm[1], hm[2]);
+          if (wm && !widthPt) widthPt = parseXmlCssLengthToPt(wm[1], wm[2]);
+          if (heightPt > 0) break;
+        }
+      }
+    }
+
+    // Priority 2: <wp:extent cx="..." cy="..."/> or <a:ext cx="..." cy="..."/> (EMU / 12700 = pt)
+    if (!heightPt) {
+      const extEl = findFirstDescendantByLocal(containerEl, new Set(['extent', 'ext']));
+      if (extEl) {
+        const cy = parseFloat(getAttrAny(extEl, 'cy'));
+        const cx = parseFloat(getAttrAny(extEl, 'cx'));
+        if (Number.isFinite(cy) && cy > 0) heightPt = cy / 12700;
+        if (Number.isFinite(cx) && cx > 0 && !widthPt) widthPt = cx / 12700;
+      }
+    }
+
+    // Priority 3: <w:object w:dxaOrig="..." w:dyaOrig="..."/> (twips / 20 = pt)
+    if (!heightPt && localName(containerEl) === 'object') {
+      const dya = parseFloat(getAttrAny(containerEl, 'dyaOrig'));
+      const dxa = parseFloat(getAttrAny(containerEl, 'dxaOrig'));
+      if (Number.isFinite(dya) && dya > 0) heightPt = dya / 20;
+      if (Number.isFinite(dxa) && dxa > 0 && !widthPt) widthPt = dxa / 20;
+    }
+
+    return {
+      heightPt: heightPt > 0 ? Number(heightPt.toFixed(2)) : 0,
+      widthPt: widthPt > 0 ? Number(widthPt.toFixed(2)) : 0
+    };
+  }
+
+  function annotateXmlImagesForMammoth(xmlDoc) {
+    const imageMetaMap = {};
+    if (!xmlDoc) return imageMetaMap;
+
+    // 1. Align <mc:AlternateContent> with Mammoth (transfer <wp:extent> dimensions into <v:shape> if missing, then unwrap <mc:Fallback>)
+    const altContents = Array.from(xmlDoc.getElementsByTagName('*')).filter(el => localName(el) === 'AlternateContent');
+    altContents.forEach(ac => {
+      if (!ac.parentNode) return;
+      const choice = directChildByLocal(ac, 'Choice');
+      const fallback = directChildByLocal(ac, 'Fallback');
+      if (!fallback) return;
+      if (choice) {
+        const choiceDims = extractXmlImageDimensionsPt(choice);
+        const fbShape = findFirstDescendantByLocal(fallback, new Set(['shape', 'rect', 'oval', 'roundrect']));
+        if (fbShape && choiceDims.heightPt > 0) {
+          const curStyle = fbShape.getAttribute('style') || '';
+          if (!/(?:^|;)\s*height\s*:/i.test(curStyle)) {
+            const prefix = curStyle && !curStyle.trim().endsWith(';') ? curStyle.trim() + ';' : curStyle;
+            fbShape.setAttribute('style', `${prefix}width:${choiceDims.widthPt || 24}pt;height:${choiceDims.heightPt}pt`);
+          }
+        }
+      }
+      const frag = xmlDoc.createDocumentFragment();
+      while (fallback.firstChild) {
+        frag.appendChild(fallback.firstChild);
+      }
+      ac.parentNode.replaceChild(frag, ac);
+    });
+
+    // 2. Collect top-level image containers inside paragraphs (avoid double-counting nested containers)
+    const imgTagSet = new Set(['object', 'pict', 'drawing']);
+    const containers = Array.from(xmlDoc.getElementsByTagName('*')).filter(el => {
+      const ln = localName(el);
+      if (!imgTagSet.has(ln)) return false;
+      let p = el.parentNode;
+      while (p && p.nodeType === 1) {
+        if (imgTagSet.has(localName(p))) return false;
+        p = p.parentNode;
+      }
+      return true;
+    });
+
+    let seqIdx = 0;
+    containers.forEach(el => {
+      if (!el.parentNode) return;
+      const ln = localName(el);
+
+      // Skip textboxes inside <w:pict> that contain no actual image payload
+      const hasImagePayload = Boolean(findFirstDescendantByLocal(el, new Set(['imagedata', 'blip'])));
+      if (!hasImagePayload) return;
+
+      const hasTextbox = Boolean(findFirstDescendantByLocal(el, new Set(['txbxContent', 'textbox'])));
+      if (ln === 'pict' && hasTextbox) return;
+
+      const oleEl = findFirstDescendantByLocal(el, new Set(['OLEObject']));
+      const progId = oleEl ? getAttrAny(oleEl, 'ProgID') : '';
+      const shapeEl = findFirstDescendantByLocal(el, new Set(['shape']));
+      const shapeOle = shapeEl ? getAttrAny(shapeEl, 'ole') : '';
+      const isEquationObject =
+        (ln === 'object' && (/Equation|MathType/i.test(progId) || Boolean(shapeOle) || Boolean(oleEl) || Boolean(getAttrAny(el, 'dyaOrig')) || Boolean(findFirstDescendantByLocal(el, new Set(['imagedata']))))) ||
+        (ln === 'pict' && (/Equation|MathType/i.test(progId) || Boolean(shapeOle)));
+
+      const dims = extractXmlImageDimensionsPt(el);
+
+      // Inspect enclosing paragraph text (excluding previously injected @@AFIMG_*@@ markers)
+      let paraEl = el.parentNode;
+      while (paraEl && paraEl.nodeType === 1 && localName(paraEl) !== 'p') {
+        paraEl = paraEl.parentNode;
+      }
+      const rawParaText = paraEl ? getElementPlainText(paraEl) : '';
+      const cleanParaText = rawParaText.replace(/@@AFIMG_\d+@@/g, '').trim();
+      const isCaptionOnly = /^(?:H[iì]nh|H\.|Fig\.?|Figure|Đồ\s*thị|Bảng)\s*\d*[\.\:\-]?\s*$/i.test(cleanParaText);
+      const hasInlineProse = cleanParaText.length > 0 && !isCaptionOnly;
+      const isOptionOrStatementPara =
+        /^\*?\s*(?:[A-D]\s*[\.\)\:]|[a-d]\s*[\)\.])/i.test(cleanParaText) ||
+        (cleanParaText.match(/(?:^|\s)\*?\s*[A-D]\*?\s*[\.\)]/g) || []).length >= 2;
+
+      let isFormula = false;
+      if (isEquationObject) {
+        isFormula = true;
+      } else if (ln === 'drawing' && !hasInlineProse) {
+        // Standalone <w:drawing> on its own line -> illustration / graph / figure
+        isFormula = false;
+      } else if (dims.heightPt > 68 || (dims.widthPt > 195 && dims.heightPt > 48)) {
+        // Large figure / diagram dimensions
+        isFormula = false;
+      } else if (hasInlineProse || isOptionOrStatementPara) {
+        // Placed inline with question text or inside A/B/C/D or a/b/c/d
+        isFormula = true;
+      } else if (dims.heightPt > 0 && dims.heightPt <= 45 && dims.widthPt <= 180 && ln !== 'drawing') {
+        isFormula = true;
+      }
+
+      // Convert standalone VML <w:pict> to <w:object> so Mammoth preserves exact inline position before punctuation (.)
+      let targetEl = el;
+      if (ln === 'pict') {
+        const objReplacement = xmlDoc.createElementNS(W_NS, 'w:object');
+        while (el.firstChild) {
+          objReplacement.appendChild(el.firstChild);
+        }
+        el.parentNode.replaceChild(objReplacement, el);
+        targetEl = objReplacement;
+      }
+
+      const id = seqIdx++;
+      imageMetaMap[id] = {
+        isFormula,
+        heightPt: dims.heightPt,
+        widthPt: dims.widthPt
+      };
+
+      const markerRunParent = targetEl.parentNode;
+      if (markerRunParent && localName(markerRunParent) === 'r') {
+        const tEl = xmlDoc.createElementNS(W_NS, 'w:t');
+        tEl.setAttribute('xml:space', 'preserve');
+        tEl.textContent = `@@AFIMG_${id}@@`;
+        markerRunParent.insertBefore(tEl, targetEl);
+      } else if (markerRunParent) {
+        const rEl = xmlDoc.createElementNS(W_NS, 'w:r');
+        const tEl = xmlDoc.createElementNS(W_NS, 'w:t');
+        tEl.setAttribute('xml:space', 'preserve');
+        tEl.textContent = `@@AFIMG_${id}@@`;
+        rEl.appendChild(tEl);
+        markerRunParent.insertBefore(rEl, targetEl);
+      }
+    });
+
+    return imageMetaMap;
+  }
+
   async function processDocxArrayBuffer(arrayBuffer, options) {
     const opts = options || {};
     const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -2580,6 +2834,7 @@
     let xmlTableKeys = { part1: {}, part2: {}, part3: {}, flat: {} };
     let xmlSourcesByQuestion = {};
     let ommlFormulaCount = 0;
+    let xmlImageMetaMap = {};
 
     if (window.JSZip) {
       try {
@@ -2601,6 +2856,7 @@
             xmlTableKeys = preprocessXmlTables(xmlDoc);
             const detected = detectAndMarkXmlAnswers(xmlDoc, stylesMap);
             xmlSourcesByQuestion = detected.sourcesByQuestion || {};
+            xmlImageMetaMap = annotateXmlImagesForMammoth(xmlDoc);
 
             const serializedXml = new XMLSerializer().serializeToString(xmlDoc);
             zip.file('word/document.xml', serializedXml);
@@ -2616,10 +2872,36 @@
       { arrayBuffer: workingBuffer },
       { styleMap: ['u => u'] }
     );
-    const rawHtml = (htmlRes && htmlRes.value) || '';
+    let rawHtml = (htmlRes && htmlRes.value) || '';
     let serializedText = '';
 
     if (rawHtml.trim()) {
+      const hasXmlImageMeta = Object.keys(xmlImageMetaMap).length > 0;
+      if (hasXmlImageMeta) {
+        rawHtml = rawHtml.replace(
+          /@@AFIMG_(\d+)@@((?:\s|<\/?(?:strong|b|em|i|u|span)[^>]*>)*)<img\b([^>]*)>/gi,
+          (_full, idStr, betweenTags, attrs) => {
+            const meta = xmlImageMetaMap[Number(idStr)];
+            const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+            const rawSrcAttr = srcMatch ? ` src="${srcMatch[1] || srcMatch[2] || ''}"` : '';
+            if (!meta) {
+              return `${betweenTags}<img${rawSrcAttr}>`;
+            }
+            if (meta.isFormula) {
+              let styleAttr = '';
+              if (meta.heightPt > 0) {
+                const clampedPt = Math.max(6, Math.min(110, meta.heightPt));
+                const displayPx = Number((clampedPt * 1.15).toFixed(2));
+                styleAttr = ` style="height:${displayPx}px;vertical-align:middle;"`;
+              }
+              return `${betweenTags}<img${rawSrcAttr} class="inline-formula"${styleAttr} alt="Công thức">`;
+            }
+            return `${betweenTags}<img${rawSrcAttr} class="exam-illustration exam-figure" alt="Hình minh họa">`;
+          }
+        );
+        rawHtml = rawHtml.replace(/@@AFIMG_\d+@@/g, '');
+      }
+
       const sanitizedHtml = sanitizeExamHtml(rawHtml);
       const doc = new DOMParser().parseFromString(sanitizedHtml, 'text/html');
 
@@ -2630,21 +2912,42 @@
           imgEl.remove();
           continue;
         }
-        const dims = await getImageDimensions(src);
-        const isIllustration = dims.height > 90 || dims.width > 280;
-        const isSmallFormula = !isIllustration || (dims.width > 0 && dims.width < 400 && dims.height > 0 && dims.height < 400);
+        const altLabel = imgEl.getAttribute('alt') || '';
+        const xmlClassified = altLabel === 'Công thức' || altLabel === 'Hình minh họa';
+        let isIllustration = false;
+        let isFormulaImg = true;
+
+        if (xmlClassified) {
+          isIllustration = altLabel === 'Hình minh họa' || imgEl.classList.contains('exam-illustration') || imgEl.classList.contains('exam-figure');
+          isFormulaImg = !isIllustration;
+        } else {
+          const dims = await getImageDimensions(src);
+          const parentBlock = imgEl.closest('p, td, th, div');
+          const surroundingText = parentBlock ? parentBlock.textContent.replace(/\s+/g, ' ').trim() : '';
+          isIllustration = !surroundingText && (dims.height > 110 || dims.width > 280);
+          isFormulaImg = !isIllustration;
+        }
+
         let finalSrc = src;
         if (typeof window.smartOptimizeExamImage === 'function') {
           try {
             finalSrc = await window.smartOptimizeExamImage(src, {
-              isFormula: isSmallFormula,
+              isFormula: isFormulaImg,
               maxWidth: 1280,
               quality: 0.85
             });
           } catch (e) { }
         }
         imgEl.setAttribute('src', finalSrc);
-        imgEl.setAttribute('class', isIllustration ? 'exam-illustration' : 'inline-formula');
+        if (isIllustration) {
+          imgEl.setAttribute('class', 'exam-illustration exam-figure');
+          imgEl.removeAttribute('style');
+        } else {
+          imgEl.setAttribute('class', 'inline-formula');
+          const safeStyle = sanitizeFormulaImgStyle(imgEl.getAttribute('style') || '');
+          if (safeStyle) imgEl.setAttribute('style', safeStyle);
+          else imgEl.removeAttribute('style');
+        }
       }
 
       serializedText = doc.body ? serializeMammothNode(doc.body, false) : '';
