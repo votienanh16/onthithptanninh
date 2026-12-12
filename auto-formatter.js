@@ -1649,6 +1649,146 @@
     };
   }
 
+  const MCQ_PROSE_GUARD_RE = /(?:vị\s+trí|điểm|tại|góc|đỉnh|mặt(?:\s+phẳng)?|cạnh|đoạn|tia|đường(?:\s+thẳng|\s+tròn)?|tam\s+giác|tứ\s+giác|đa\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|ion|ống(?:\s+nghiệm)?|bình|phễu|cốc|đèn|khóa|cổng|mạch|cực|pha|xe|ô\s+tô|mô\s+tô|thuyền|tàu|người|trạm|nhà|nơi|khu\s+vực|miền|tập(?:\s+hợp)?|hàm(?:\s+số)?|đồ\s+thị|phương(?:\s+trình|\s+án)?|câu|đáp\s+án|ý|mục|phần|loại|dạng|trường\s+hợp|kí\s+hiệu|ký\s+hiệu|biển\s+báo|bước|lần|nhánh|vòng|hạt|vectơ|vector|lực|quả\s+cầu|viên\s+bi|con\s+lắc|lò\s+xo|dây|thanh|tấm|khối|hộp|tới|từ|qua|đến|về|với|và|hoặc|là|của|cho|ở|theo|giữa)\s+$/i;
+
+  function countNetOpenParens(str, initialDepth) {
+    let depth = Math.max(0, Number(initialDepth) || 0);
+    const clean = String(str || '').replace(/@@(?:AF_TOK|AZOTA_IMG|AFIMG)_\d+@@/g, '');
+    for (let i = 0; i < clean.length; i++) {
+      if (clean[i] === '(') depth++;
+      else if (clean[i] === ')') depth = Math.max(0, depth - 1);
+    }
+    return depth;
+  }
+
+  function extractValidLineMcqMarkers(lineStr, lineStartOpenParenDepth, allowQuestionPrefix) {
+    const text = String(lineStr || '');
+    const trimmedStartIdx = text.search(/\S/);
+    if (trimmedStartIdx === -1) return [];
+
+    const rawMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)\:])(?=\s|$|@@(?:AF_TOK|AZOTA_IMG|AFIMG)_|<img|<sup|<sub|\[IMG:|\$|\\\()/g)];
+    if (rawMatches.length === 0) return [];
+
+    const candidates = [];
+    let prevAccepted = false;
+
+    rawMatches.forEach(m => {
+      const ws = m[1] || '';
+      const marker = m[2] || '';
+      const pos = m.index + ws.length;
+      const mOpt = marker.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*([\.\)\:])$/);
+      if (!mOpt) return;
+
+      const label = (mOpt[2] || mOpt[3] || mOpt[5] || '').toUpperCase();
+      const isStar = Boolean(mOpt[1] || mOpt[4]);
+      const delim = mOpt[6];
+      const before = text.slice(0, pos);
+
+      if (delim === ')' && countNetOpenParens(before, lineStartOpenParenDepth) > 0) {
+        return;
+      }
+
+      if (delim === ':' && pos > trimmedStartIdx) {
+        return;
+      }
+
+      const isAtLineStart = pos === trimmedStartIdx;
+      const prefixTrim = text.slice(trimmedStartIdx, pos).trim();
+      const isAfterQPrefix = Boolean(allowQuestionPrefix) && (
+        /^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?$/i.test(prefixTrim) ||
+        /^\d{1,3}\s*[\.\)\:]$/.test(prefixTrim)
+      );
+
+      if (isAtLineStart || isAfterQPrefix) {
+        if (MCQ_PROSE_GUARD_RE.test(before)) return;
+        candidates.push({ pos, marker, label, isStar, delim, isLineStart: true });
+        prevAccepted = true;
+        return;
+      }
+
+      if (MCQ_PROSE_GUARD_RE.test(before)) return;
+
+      const hasWideSpaceOrTab = ws.includes('\t') || ws.length >= 2;
+      const hasPrevOptionSentenceEnd = prevAccepted && /[\.\;\?\!]\s*$|@@(?:AF_TOK|AZOTA_IMG|AFIMG)_\d+@@\s*$/i.test(before);
+      if (isStar || hasWideSpaceOrTab || hasPrevOptionSentenceEnd) {
+        candidates.push({ pos, marker, label, isStar, delim, isLineStart: false });
+        prevAccepted = true;
+      }
+    });
+
+    if (candidates.length === 0) return [];
+
+    if (candidates.length >= 2) {
+      if (!candidates[0].isLineStart) {
+        if (candidates[0].label !== 'A') return [];
+        for (let k = 1; k < candidates.length; k++) {
+          if (candidates[k].label.charCodeAt(0) !== candidates[k - 1].label.charCodeAt(0) + 1) {
+            return [];
+          }
+        }
+      } else {
+        const seq = [candidates[0]];
+        for (let k = 1; k < candidates.length; k++) {
+          if (candidates[k].label.charCodeAt(0) === seq[seq.length - 1].label.charCodeAt(0) + 1) {
+            seq.push(candidates[k]);
+          } else {
+            break;
+          }
+        }
+        return seq;
+      }
+    }
+
+    return candidates;
+  }
+
+  function selectCanonicalMcqSequence(lineEntries) {
+    let bestMatch = null;
+    for (let startLine = 0; startLine < lineEntries.length; startLine++) {
+      const startOpts = lineEntries[startLine].lineOptions;
+      if (!startOpts || startOpts.length === 0) continue;
+      for (let startOptIdx = 0; startOptIdx < startOpts.length; startOptIdx++) {
+        if (startOpts[startOptIdx].label !== 'A') continue;
+
+        let expectedCode = 65; // 'A'
+        const matched = [];
+        let validRun = true;
+
+        for (let li = startLine; li < lineEntries.length && expectedCode <= 68; li++) {
+          const opts = lineEntries[li].lineOptions;
+          if (!opts || opts.length === 0) continue;
+
+          const beginIdx = li === startLine ? startOptIdx : 0;
+          if (opts[beginIdx].label.charCodeAt(0) !== expectedCode) {
+            validRun = false;
+            break;
+          }
+          for (let oi = beginIdx; oi < opts.length && expectedCode <= 68; oi++) {
+            if (opts[oi].label.charCodeAt(0) === expectedCode) {
+              matched.push({ lineIdx: li, optIdx: oi, opt: opts[oi] });
+              expectedCode++;
+            } else {
+              validRun = false;
+              break;
+            }
+          }
+          if (!validRun) break;
+        }
+
+        if (matched.length >= 2 && matched[0].opt.label === 'A') {
+          if (
+            !bestMatch ||
+            matched.length > bestMatch.matched.length ||
+            (matched.length === bestMatch.matched.length && startLine > bestMatch.startLine)
+          ) {
+            bestMatch = { startLine, startOptIdx, matched };
+          }
+        }
+      }
+    }
+    return bestMatch;
+  }
+
   function detectAndMarkXmlAnswers(xmlDoc, stylesMap) {
     const body = xmlDoc.getElementsByTagNameNS(W_NS, 'body')[0];
     if (!body) return { sourcesByQuestion: {} };
@@ -1659,8 +1799,6 @@
     let currentPart = 1;
     let inPassage = false;
     let stopped = false;
-
-    const proseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
 
     paragraphs.forEach(pObj => {
       if (stopped) return;
@@ -1725,25 +1863,16 @@
       const optionCandidates = [];
       const tfCandidates = [];
 
-      grp.paragraphs.forEach(pObj => {
+      let openParenDepth = 0;
+      grp.paragraphs.forEach((pObj, pIdx) => {
         const text = pObj.fullText;
         const trimmedStartIdx = text.search(/\S/);
         if (trimmedStartIdx === -1) return;
 
-        // Find MCQ options A. B. C. D.
-        const mcqMatches = [...text.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
-        const validMcq = [];
-        mcqMatches.forEach(m => {
-          const ws = m[1] || '';
-          const marker = m[2] || '';
-          const pos = m.index + ws.length;
-          const before = text.slice(0, pos);
-          const hasStar = marker.includes('*');
-          const cleanBoundary = pos === trimmedStartIdx || ws.length >= 2 || ws.includes('\t') || !proseGuardRe.test(before);
-          if (hasStar || cleanBoundary) {
-            validMcq.push({ pos, marker });
-          }
-        });
+        // Find MCQ options A. B. C. D. with paren/prose guards
+        const validMcq = extractValidLineMcqMarkers(text, openParenDepth, pIdx === 0);
+        const endsWithSentencePunct = /[\.\:\?\!]\s*$/.test(text.trim());
+        openParenDepth = endsWithSentencePunct ? 0 : countNetOpenParens(text, openParenDepth);
 
         const prefixBetween = validMcq.length > 0 ? text.slice(trimmedStartIdx, validMcq[0].pos).trim() : '';
         const isOnlyQPrefix = /^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?$/i.test(prefixBetween) || /^\d{1,3}\s*[\.\)\:]$/.test(prefixBetween);
@@ -1752,7 +1881,7 @@
             const startPos = validMcq[k].pos;
             const endPos = k + 1 < validMcq.length ? validMcq[k + 1].pos : text.length;
             const slice = text.slice(startPos, endPos);
-            const mLetter = slice.match(/^(\*?\s*)([A-D])(\*?\s*[\.\)])/);
+            const mLetter = slice.match(/^(\*?\s*)([A-D])(\*?\s*[\.\)\:])/);
             if (mLetter) {
               const letterOffset = startPos + mLetter[1].length;
               const hasStar = slice.slice(0, 4).includes('*');
@@ -1760,6 +1889,7 @@
               optionCandidates.push({
                 kind: 'mcq',
                 label: mLetter[2].toUpperCase(),
+                pIdx,
                 pObj,
                 letterOffset,
                 hasStar,
@@ -1886,7 +2016,22 @@
         return detectedSource || null;
       };
 
-      const mcqSrc = optionCandidates.length >= 2 ? classifyCandidateList(optionCandidates, true) : null;
+      // Filter XML MCQ option candidates through the canonical A->B->C->D sequence validator
+      let canonicalMcqCandidates = [];
+      if (optionCandidates.length >= 2) {
+        const groupedByPIdx = new Map();
+        optionCandidates.forEach(c => {
+          if (!groupedByPIdx.has(c.pIdx)) groupedByPIdx.set(c.pIdx, []);
+          groupedByPIdx.get(c.pIdx).push(c);
+        });
+        const entries = Array.from(groupedByPIdx.keys()).sort((a, b) => a - b).map(k => ({ lineOptions: groupedByPIdx.get(k) }));
+        const seq = selectCanonicalMcqSequence(entries);
+        if (seq) {
+          canonicalMcqCandidates = seq.matched.map(m => m.opt);
+        }
+      }
+
+      const mcqSrc = canonicalMcqCandidates.length >= 2 ? classifyCandidateList(canonicalMcqCandidates, true) : null;
       const tfSrc = tfCandidates.length >= 2 ? classifyCandidateList(tfCandidates, false) : null;
       const key = `${grp.part}:${grp.origNum}:${gIdx}`;
       if (mcqSrc) sourcesByQuestion[key] = mcqSrc;
@@ -2294,7 +2439,6 @@
       blocks.push({ origNum: 1, hintPart: 0, lines: bodyText.split('\n') });
     }
 
-    const proseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
     const questions = [];
 
     blocks.forEach((blk, bIdx) => {
@@ -2303,9 +2447,9 @@
       let tfStatements = [];
       let explicitKey = '';
       let inlineShort = '';
-      let target = 'stem';
       let inSol = false;
 
+      const bodyLines = [];
       blk.lines.forEach(rawLine => {
         const line = rawLine.trim();
         if (!line) return;
@@ -2316,98 +2460,112 @@
         const ansMatch = line.match(/^(?:Đ[aá]p\s*[aá]n(?:\s*đ[uú]ng)?|Đ[aá]p\s*s[oố]|Ch[oọ]n|Key)\s*[:\.\-]\s*(.+)$/i);
         if (ansMatch) {
           const v = ansMatch[1].trim();
-          if (mcqOptions.length >= 2 && /^[A-D]\b/i.test(v)) explicitKey = v.charAt(0).toUpperCase();
-          else if (mcqOptions.length === 0 && tfStatements.length === 0) inlineShort = v;
+          if (/^[A-D]\b/i.test(v)) explicitKey = v.charAt(0).toUpperCase();
+          else inlineShort = v;
           inSol = true;
           return;
         }
         if (inSol) return;
+        bodyLines.push(line);
+      });
 
-        // Inline MCQ split (Tab or 2+ spaces)
-        const inlineMcq = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
-        const validMcqPos = [];
-        inlineMcq.forEach(m => {
-          const ws = m[1] || '';
-          const marker = m[2] || '';
-          const pos = m.index + ws.length;
-          const before = line.slice(0, pos);
-          if (marker.includes('*') || pos === 0 || ws.length >= 2 || ws.includes('\t') || !proseGuardRe.test(before)) {
-            validMcqPos.push(pos);
+      // Tier 1 + Tier 2: detect canonical A->B->C->D MCQ sequence and preserve all stem text/images above it
+      let openParenDepth = 0;
+      const lineEntries = bodyLines.map((line, lIdx) => {
+        const markers = extractValidLineMcqMarkers(line, openParenDepth, lIdx === 0);
+        const endsWithSentencePunct = /[\.\:\?\!]\s*$/.test(line);
+        openParenDepth = endsWithSentencePunct ? 0 : countNetOpenParens(line, openParenDepth);
+
+        const usableMarkers = (blk.hintPart === 3 && markers.length > 0 && !markers[0].isLineStart) ? [] : markers;
+        const lineOptions = [];
+        let prefixBeforeFirst = '';
+        if (usableMarkers.length >= 2 || (usableMarkers.length === 1 && usableMarkers[0].isLineStart)) {
+          prefixBeforeFirst = line.slice(0, usableMarkers[0].pos).trim();
+          for (let k = 0; k < usableMarkers.length; k++) {
+            const startPos = usableMarkers[k].pos;
+            const endPos = k + 1 < usableMarkers.length ? usableMarkers[k + 1].pos : line.length;
+            const slice = line.slice(startPos, endPos).trim();
+            const mo = slice.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
+            if (mo) {
+              lineOptions.push({
+                label: (mo[2] || mo[3] || mo[5] || 'A').toUpperCase(),
+                isCorrect: Boolean(mo[1] || mo[4]),
+                text: (mo[6] || '').trim()
+              });
+            }
+          }
+        }
+        return { line, prefixBeforeFirst, lineOptions };
+      });
+
+      const canonicalSeq = selectCanonicalMcqSequence(lineEntries);
+      if (canonicalSeq) {
+        const matchedByLine = new Map();
+        canonicalSeq.matched.forEach(m => {
+          if (!matchedByLine.has(m.lineIdx)) matchedByLine.set(m.lineIdx, []);
+          matchedByLine.get(m.lineIdx).push(m.opt);
+        });
+
+        for (let li = 0; li < lineEntries.length; li++) {
+          const entry = lineEntries[li];
+          if (li < canonicalSeq.startLine) {
+            stemLines.push(entry.line);
+            continue;
+          }
+          if (li === canonicalSeq.startLine && entry.prefixBeforeFirst) {
+            stemLines.push(entry.prefixBeforeFirst);
+          }
+          const lineMatchedOpts = matchedByLine.get(li);
+          if (lineMatchedOpts && lineMatchedOpts.length > 0) {
+            lineMatchedOpts.forEach(o => mcqOptions.push(o));
+          } else if (mcqOptions.length > 0) {
+            mcqOptions[mcqOptions.length - 1].text += (mcqOptions[mcqOptions.length - 1].text ? ' ' : '') + entry.line;
+          }
+        }
+      } else {
+        explicitKey = '';
+        let target = 'stem';
+        bodyLines.forEach(line => {
+          if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
+            const inlineTf = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
+            if (inlineTf && inlineTf.length >= 2) {
+              const parts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
+              parts.forEach(p => {
+                const pTrim = p.trim();
+                const mt = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+                if (mt) {
+                  tfStatements.push({
+                    label: (mt[2] || mt[3] || mt[5] || 'a').toLowerCase(),
+                    isTrue: Boolean(mt[1] || mt[4]),
+                    text: (mt[6] || '').trim()
+                  });
+                  target = 'tf';
+                } else if (pTrim && target === 'stem') {
+                  stemLines.push(pTrim);
+                }
+              });
+              return;
+            }
+          }
+
+          const singleTf = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+          if (singleTf) {
+            tfStatements.push({
+              label: (singleTf[2] || singleTf[3] || singleTf[5] || 'a').toLowerCase(),
+              isTrue: Boolean(singleTf[1] || singleTf[4]),
+              text: (singleTf[6] || '').trim()
+            });
+            target = 'tf';
+            return;
+          }
+
+          if (target === 'tf' && tfStatements.length > 0) {
+            tfStatements[tfStatements.length - 1].text += ' ' + line;
+          } else {
+            stemLines.push(line);
           }
         });
-        if (validMcqPos.length >= 2 && !(blk.hintPart === 3 && validMcqPos[0] > 0)) {
-          const firstChar = line.slice(validMcqPos[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
-          if (firstChar === 'A' || firstChar === 'C' || mcqOptions.length > 0) {
-            const prefix = line.slice(0, validMcqPos[0]).trim();
-            if (prefix && target === 'stem') stemLines.push(prefix);
-            for (let k = 0; k < validMcqPos.length; k++) {
-              const partStr = line.slice(validMcqPos[k], k + 1 < validMcqPos.length ? validMcqPos[k + 1] : line.length).trim();
-              const mo = partStr.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)]\s*(.*)$/);
-              if (mo) {
-                mcqOptions.push({
-                  label: (mo[2] || mo[3] || mo[5] || 'A').toUpperCase(),
-                  isCorrect: Boolean(mo[1] || mo[4]),
-                  text: (mo[6] || '').trim()
-                });
-                target = 'mcq';
-              }
-            }
-            return;
-          }
-        }
-
-        const singleMcq = line.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
-        if (singleMcq) {
-          mcqOptions.push({
-            label: (singleMcq[2] || singleMcq[3] || singleMcq[5] || 'A').toUpperCase(),
-            isCorrect: Boolean(singleMcq[1] || singleMcq[4]),
-            text: (singleMcq[6] || '').trim()
-          });
-          target = 'mcq';
-          return;
-        }
-
-        if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
-          const inlineTf = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
-          if (inlineTf && inlineTf.length >= 2) {
-            const parts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)\.])(?!\d)/g);
-            parts.forEach(p => {
-              const pTrim = p.trim();
-              const mt = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-              if (mt) {
-                tfStatements.push({
-                  label: (mt[2] || mt[3] || mt[5] || 'a').toLowerCase(),
-                  isTrue: Boolean(mt[1] || mt[4]),
-                  text: (mt[6] || '').trim()
-                });
-                target = 'tf';
-              } else if (pTrim && target === 'stem') {
-                stemLines.push(pTrim);
-              }
-            });
-            return;
-          }
-        }
-
-        const singleTf = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-        if (singleTf) {
-          tfStatements.push({
-            label: (singleTf[2] || singleTf[3] || singleTf[5] || 'a').toLowerCase(),
-            isTrue: Boolean(singleTf[1] || singleTf[4]),
-            text: (singleTf[6] || '').trim()
-          });
-          target = 'tf';
-          return;
-        }
-
-        if (target === 'mcq' && mcqOptions.length > 0) {
-          mcqOptions[mcqOptions.length - 1].text += ' ' + line;
-        } else if (target === 'tf' && tfStatements.length > 0) {
-          tfStatements[tfStatements.length - 1].text += ' ' + line;
-        } else {
-          stemLines.push(line);
-        }
-      });
+      }
 
       const stemText = restoreTokens(stemLines.join('\n').trim());
       if (mcqOptions.length >= 2) {

@@ -6541,7 +6541,7 @@ ANSWER KEYS
     const TELEMETRY_ENDPOINT = "";
     const OFFICIAL_SITE_URL = 'https://onthithptanninh.pages.dev/';
     const STORAGE_EXAMS_KEY = 'thpt_anninh_exams_v1';
-    const STORAGE_SAMPLE_MIGRATION_KEY = 'sample_exams_migrated_toan_10_11_12_v1';
+    const STORAGE_SAMPLE_MIGRATION_KEY = 'sample_exams_migrated_toan_10_11_12_v3';
     const STORAGE_RESULTS_KEY = 'thpt_anninh_results_v1';
     const STORAGE_MY_EXAMS_KEY = 'thpt_anninh_my_exam_ids_v1';
     const STORAGE_ACTIVE_SESSION_KEY = 'thpt_anninh_active_session_v1';
@@ -8493,11 +8493,53 @@ ANSWER KEYS
 
       const hasMigratedSamples = safeGetLocalStorage(STORAGE_SAMPLE_MIGRATION_KEY) === '1';
       if (!hasMigratedSamples) {
-        myCreatedExamIds.clear();
-        safeSetLocalStorage(STORAGE_MY_EXAMS_KEY, '[]');
-        examsList = getDefaultSampleExamsClone();
-        persistExamsToLocal();
-        safeSetLocalStorage(STORAGE_SAMPLE_MIGRATION_KEY, '1');
+        const OLD_OR_DEFAULT_SAMPLE_IDS = new Set([
+          'sample_ktgki_toan10',
+          'sample_ktgki_toan11',
+          'sample_ktgki_toan12',
+          'sample_ktgki_vatly10',
+          'sample_ktgki_hoahoc11',
+          'sample_ktgki_toan12_v2'
+        ]);
+        const isLegacySampleExam = (ex) => {
+          if (!ex || typeof ex !== 'object') return true;
+          if (OLD_OR_DEFAULT_SAMPLE_IDS.has(String(ex.id || ''))) return true;
+          if (ex.isDefaultSample === true) return true;
+          const titleNorm = String(ex.title || '').trim();
+          return /^đề\s+kiểm\s+tra\s+giữa\s+kì\s+i\s*-\s*toán\s*(10|11|12)$/i.test(titleNorm);
+        };
+
+        let existingExams = [];
+        const rawSaved = safeGetLocalStorage(STORAGE_EXAMS_KEY);
+        if (rawSaved) {
+          try {
+            const parsed = JSON.parse(rawSaved);
+            if (Array.isArray(parsed)) existingExams = parsed;
+          } catch (e) {
+            existingExams = [];
+          }
+        }
+
+        const keptCustomExams = existingExams.filter(
+          ex => ex && typeof ex === 'object' && Array.isArray(ex.questions) && ex.questions.length > 0 && !isLegacySampleExam(ex)
+        );
+
+        OLD_OR_DEFAULT_SAMPLE_IDS.forEach(oldId => myCreatedExamIds.delete(oldId));
+        safeSetLocalStorage(STORAGE_MY_EXAMS_KEY, JSON.stringify([...myCreatedExamIds]));
+
+        const freshDefaults = getDefaultSampleExamsClone();
+        const defaultIdSet = new Set(freshDefaults.map(ex => String(ex.id)));
+        examsList = [
+          ...keptCustomExams.filter(ex => !defaultIdSet.has(String(ex.id))),
+          ...freshDefaults
+        ];
+        if (persistExamsToLocal()) {
+          safeSetLocalStorage(STORAGE_SAMPLE_MIGRATION_KEY, '1');
+          try {
+            localStorage.removeItem('sample_exams_migrated_toan_10_11_12_v1');
+            localStorage.removeItem('sample_exams_migrated_toan_10_11_12_v2');
+          } catch (e) { }
+        }
       } else {
         const savedExams = safeGetLocalStorage(STORAGE_EXAMS_KEY);
         if (savedExams === null) {
@@ -8984,7 +9026,12 @@ ANSWER KEYS
         return pushToken(`<${tag}>`);
       });
 
-      // 4. Escape all remaining text safely against XSS
+      // 4. Escape all remaining text safely against XSS (prevent double-escaping &lt; from DOMPurify)
+      str = str
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"');
       let escaped = escapeHTML(str);
 
       // 5. Restore verified safe tokens using per-call nonce
@@ -11372,52 +11419,157 @@ ANSWER KEYS
 
       // 3. Parse each question block strictly into Part 1 (mcq), Part 2 (tf), or Part 3 (short)
       const parsedQuestions = [];
-      const inlineProseGuardRe = /(?:điểm|tại|góc|đỉnh|mặt|cạnh|đoạn|tia|đường|tam\s+giác|tứ\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|vectơ|phương|cực|đầu|bên|tới|từ|qua|đến|về|với|và|hoặc)\s+$/i;
+      const inlineProseGuardRe = /(?:vị\s+trí|điểm|tại|góc|đỉnh|mặt(?:\s+phẳng)?|cạnh|đoạn|tia|đường(?:\s+thẳng|\s+tròn)?|tam\s+giác|tứ\s+giác|đa\s+giác|chất|hình|vật|nguồn|điện\s+tích|dung\s+dịch|nhóm|hợp\s+chất|nguyên\s+tố|ion|ống(?:\s+nghiệm)?|bình|phễu|cốc|đèn|khóa|cổng|mạch|cực|pha|xe|ô\s+tô|mô\s+tô|thuyền|tàu|người|trạm|nhà|nơi|khu\s+vực|miền|tập(?:\s+hợp)?|hàm(?:\s+số)?|đồ\s+thị|phương(?:\s+trình|\s+án)?|câu|đáp\s+án|ý|mục|phần|loại|dạng|trường\s+hợp|kí\s+hiệu|ký\s+hiệu|biển\s+báo|bước|lần|nhánh|vòng|hạt|vectơ|vector|lực|quả\s+cầu|viên\s+bi|con\s+lắc|lò\s+xo|dây|thanh|tấm|khối|hộp|tới|từ|qua|đến|về|với|và|hoặc|là|của|cho|ở|theo|giữa)\s+$/i;
+
+      const countAzotaOpenParens = (str, initialDepth = 0) => {
+        let depth = Math.max(0, Number(initialDepth) || 0);
+        const clean = String(str || '').replace(/@@(?:AZOTA_IMG|AF_TOK|AFIMG)_\d+@@/g, '');
+        for (let i = 0; i < clean.length; i++) {
+          if (clean[i] === '(') depth++;
+          else if (clean[i] === ')') depth = Math.max(0, depth - 1);
+        }
+        return depth;
+      };
+
+      const extractAzotaLineMcqMarkers = (lineStr, lineStartOpenParenDepth, allowQuestionPrefix) => {
+        const lineText = String(lineStr || '');
+        const trimmedStartIdx = lineText.search(/\S/);
+        if (trimmedStartIdx === -1) return [];
+
+        const rawMatches = [...lineText.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)\:])(?=\s|$|@@(?:AZOTA_IMG|AF_TOK|AFIMG)_|<img|<sup|<sub|\[IMG:|\$|\\\()/g)];
+        if (rawMatches.length === 0) return [];
+
+        const candidates = [];
+        let prevAccepted = false;
+
+        rawMatches.forEach(m => {
+          const ws = m[1] || '';
+          const marker = m[2] || '';
+          const pos = m.index + ws.length;
+          const mOpt = marker.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*([\.\)\:])$/);
+          if (!mOpt) return;
+
+          const label = (mOpt[2] || mOpt[3] || mOpt[5] || '').toUpperCase();
+          const isStar = Boolean(mOpt[1] || mOpt[4]);
+          const delim = mOpt[6];
+          const before = lineText.slice(0, pos);
+
+          if (delim === ')' && countAzotaOpenParens(before, lineStartOpenParenDepth) > 0) {
+            return;
+          }
+          if (delim === ':' && pos > trimmedStartIdx) {
+            return;
+          }
+
+          const isAtLineStart = pos === trimmedStartIdx;
+          const prefixTrim = lineText.slice(trimmedStartIdx, pos).trim();
+          const isAfterQPrefix = Boolean(allowQuestionPrefix) && (
+            /^(?:C[aâ]u|B[aà]i|Question|Q)\s*\d+\s*[\.\:\)\-]?$/i.test(prefixTrim) ||
+            /^\d{1,3}\s*[\.\)\:]$/.test(prefixTrim)
+          );
+
+          if (isAtLineStart || isAfterQPrefix) {
+            if (inlineProseGuardRe.test(before)) return;
+            candidates.push({ pos, marker, label, isStar, delim, isLineStart: true });
+            prevAccepted = true;
+            return;
+          }
+
+          if (inlineProseGuardRe.test(before)) return;
+
+          const hasWideSpaceOrTab = ws.includes('\t') || ws.length >= 2;
+          const hasPrevOptionSentenceEnd = prevAccepted && /[\.\;\?\!]\s*$|@@(?:AZOTA_IMG|AF_TOK|AFIMG)_\d+@@\s*$/i.test(before);
+          if (isStar || hasWideSpaceOrTab || hasPrevOptionSentenceEnd) {
+            candidates.push({ pos, marker, label, isStar, delim, isLineStart: false });
+            prevAccepted = true;
+          }
+        });
+
+        if (candidates.length === 0) return [];
+
+        if (candidates.length >= 2) {
+          if (!candidates[0].isLineStart) {
+            if (candidates[0].label !== 'A') return [];
+            for (let k = 1; k < candidates.length; k++) {
+              if (candidates[k].label.charCodeAt(0) !== candidates[k - 1].label.charCodeAt(0) + 1) {
+                return [];
+              }
+            }
+          } else {
+            const seq = [candidates[0]];
+            for (let k = 1; k < candidates.length; k++) {
+              if (candidates[k].label.charCodeAt(0) === seq[seq.length - 1].label.charCodeAt(0) + 1) {
+                seq.push(candidates[k]);
+              } else {
+                break;
+              }
+            }
+            return seq;
+          }
+        }
+        return candidates;
+      };
+
+      const selectAzotaCanonicalMcq = (lineEntries) => {
+        let bestMatch = null;
+        for (let startLine = 0; startLine < lineEntries.length; startLine++) {
+          const startOpts = lineEntries[startLine].lineOptions;
+          if (!startOpts || startOpts.length === 0) continue;
+          for (let startOptIdx = 0; startOptIdx < startOpts.length; startOptIdx++) {
+            if (startOpts[startOptIdx].label !== 'A') continue;
+
+            let expectedCode = 65; // 'A'
+            const matched = [];
+            let validRun = true;
+
+            for (let li = startLine; li < lineEntries.length && expectedCode <= 68; li++) {
+              const opts = lineEntries[li].lineOptions;
+              if (!opts || opts.length === 0) continue;
+
+              const beginIdx = li === startLine ? startOptIdx : 0;
+              if (opts[beginIdx].label.charCodeAt(0) !== expectedCode) {
+                validRun = false;
+                break;
+              }
+              for (let oi = beginIdx; oi < opts.length && expectedCode <= 68; oi++) {
+                if (opts[oi].label.charCodeAt(0) === expectedCode) {
+                  matched.push({ lineIdx: li, optIdx: oi, opt: opts[oi] });
+                  expectedCode++;
+                } else {
+                  validRun = false;
+                  break;
+                }
+              }
+              if (!validRun) break;
+            }
+
+            if (matched.length >= 2 && matched[0].opt.label === 'A') {
+              if (
+                !bestMatch ||
+                matched.length > bestMatch.matched.length ||
+                (matched.length === bestMatch.matched.length && startLine > bestMatch.startLine)
+              ) {
+                bestMatch = { startLine, startOptIdx, matched };
+              }
+            }
+          }
+        }
+        return bestMatch;
+      };
 
       questionBlocks.forEach((block, idx) => {
         let stemLines = [];
-        let mcqOptions = []; // { label: 'A', text: '...', isCorrect: false, rawLines: [...] }
-        let tfStatements = []; // { label: 'a', text: '...', isTrue: false, rawLines: [...] }
+        let mcqOptions = []; // { label: 'A', text: '...', isCorrect: false }
+        let tfStatements = []; // { label: 'a', text: '...', isTrue: false }
         let imageData = null;
         let explicitKeyLabel = '';
         let inlineShortAnswer = '';
-        let currentTarget = 'stem';
         let inSolutionBlock = false;
 
-        const flushOrphanCandidatesToStem = () => {
-          if (mcqOptions.length === 1) {
-            mcqOptions[0].rawLines.forEach(rl => stemLines.push(rl));
-            mcqOptions = [];
-            if (currentTarget === 'mcq') currentTarget = 'stem';
-          }
-          if (tfStatements.length === 1) {
-            tfStatements[0].rawLines.forEach(rl => stemLines.push(rl));
-            tfStatements = [];
-            if (currentTarget === 'tf') currentTarget = 'stem';
-          }
-        };
-
+        const bodyLines = [];
         block.rawLines.forEach(rawLine => {
-          let line = rawLine.trim();
+          const line = rawLine.trim();
           if (!line) return;
-
-          // Extract legacy standalone image [IMG:...] ONLY when line is predominantly an illustration marker
-          const standaloneImgMatch = line.match(/^\[IMG:([^\]]+)\]$/i);
-          if (standaloneImgMatch) {
-            if (!imageData && currentTarget === 'stem') {
-              imageData = standaloneImgMatch[1].trim();
-              return;
-            }
-            // Otherwise keep inline so options/statements keep their formula images
-          }
-          const embeddedLegacyMatch = line.match(/\[IMG:([^\]]+)\]/i);
-          if (embeddedLegacyMatch && currentTarget === 'stem' && !stemLines.length && mcqOptions.length === 0 && !imageData) {
-            const stripped = line.replace(embeddedLegacyMatch[0], '').trim();
-            if (!stripped) {
-              imageData = embeddedLegacyMatch[1].trim();
-              return;
-            }
-          }
 
           // Ignore explanation / solution sections inside a block
           if (/^(?:L[ờo]i\s*gi[ảa]i|H[ưu][ớo]ng\s*d[ẫa]n\s*gi[ảa]i|Gi[ảa]i\s*th[ií]ch|HDG)\s*[:\.]/i.test(line)) {
@@ -11429,132 +11581,130 @@ ANSWER KEYS
           const explicitAnsMatch = line.match(/^(?:Đ[aá]p\s*[aá]n(?:\s*đ[uú]ng)?|Đ[aá]p\s*s[oố]|Ch[oọ]n|Key)\s*[:\.\-]\s*(.+)$/i);
           if (explicitAnsMatch) {
             const ansVal = explicitAnsMatch[1].trim();
-            if (mcqOptions.length >= 2 && /^[A-D]\b/i.test(ansVal)) {
-              explicitKeyLabel = ansVal.charAt(0).toUpperCase();
-            } else if (mcqOptions.length === 0 && tfStatements.length === 0) {
-              inlineShortAnswer = ansVal;
-            }
+            if (/^[A-D]\b/i.test(ansVal)) explicitKeyLabel = ansVal.charAt(0).toUpperCase();
+            else inlineShortAnswer = ansVal;
             inSolutionBlock = true;
             return;
           }
 
           if (inSolutionBlock) return;
-
-          // Check inline multiple MCQ options on a single line e.g. "*A. <img...>   B. <img...>   C. ...   D. ..."
-          // Guard against Vietnamese prose like "Cho điểm A. Biết B. ..." and English "A.M."/"B.C."
-          const inlineMcqMatches = [...line.matchAll(/(?:^|(\s+))(\*?\s*[A-D]\*?\s*[\.\)])(?![A-Z]\.)/g)];
-          const validInlinePositions = [];
-          inlineMcqMatches.forEach(m => {
-            const ws = m[1] || '';
-            const marker = m[2] || '';
-            const pos = m.index + ws.length;
-            const before = line.slice(0, pos);
-            const hasStar = marker.includes('*');
-            const isCleanBoundary = pos === 0 || ws.length >= 2 || ws.includes('\t') || !inlineProseGuardRe.test(before);
-            if (hasStar || isCleanBoundary) {
-              validInlinePositions.push(pos);
-            }
-          });
-
-          if (validInlinePositions.length >= 2 && !(block.partHint === 3 && validInlinePositions[0] > 0)) {
-            const firstOptChar = line.slice(validInlinePositions[0]).replace(/^\*\s*/, '').charAt(0).toUpperCase();
-            if (firstOptChar === 'A' || firstOptChar === 'C' || mcqOptions.length > 0) {
-              const prefix = line.slice(0, validInlinePositions[0]).trim();
-              if (prefix && currentTarget === 'stem') stemLines.push(prefix);
-              for (let k = 0; k < validInlinePositions.length; k++) {
-                const startPos = validInlinePositions[k];
-                const endPos = k + 1 < validInlinePositions.length ? validInlinePositions[k + 1] : line.length;
-                const pTrim = line.slice(startPos, endPos).trim();
-                const mOpt = pTrim.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)]\s*(.*)$/);
-                if (mOpt) {
-                  const label = (mOpt[2] || mOpt[3] || mOpt[5] || 'A').toUpperCase();
-                  const isStar = Boolean(mOpt[1] || mOpt[4]);
-                  mcqOptions.push({
-                    label,
-                    text: (mOpt[6] || '').trim(),
-                    isCorrect: isStar,
-                    rawLines: [pTrim]
-                  });
-                  currentTarget = 'mcq';
-                }
-              }
-              return;
-            }
-          }
-
-          // Check single-line MCQ option (supports option containing ONLY an <img> or formula on next line)
-          const singleMcqMatch = line.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
-          if (singleMcqMatch) {
-            const label = (singleMcqMatch[2] || singleMcqMatch[3] || singleMcqMatch[5] || 'A').toUpperCase();
-            const isStar = Boolean(singleMcqMatch[1] || singleMcqMatch[4]);
-            mcqOptions.push({
-              label,
-              text: (singleMcqMatch[6] || '').trim(),
-              isCorrect: isStar,
-              rawLines: [line]
-            });
-            currentTarget = 'mcq';
-            return;
-          }
-
-          // Check inline Part 2 True/False statements (must start with a) to prevent splitting mid-sentence prose)
-          if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
-            const inlineTfCheck = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)])/g);
-            if (inlineTfCheck && inlineTfCheck.length >= 2) {
-              if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
-              const tfParts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)])/g);
-              tfParts.forEach(p => {
-                const pTrim = p.trim();
-                const mTf = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-                if (mTf) {
-                  const label = (mTf[2] || mTf[3] || mTf[5] || 'a').toLowerCase();
-                  const isStar = Boolean(mTf[1] || mTf[4]);
-                  tfStatements.push({
-                    label,
-                    text: (mTf[6] || '').trim(),
-                    isTrue: isStar,
-                    rawLines: [pTrim]
-                  });
-                  currentTarget = 'tf';
-                } else if (pTrim && currentTarget === 'stem') {
-                  stemLines.push(pTrim);
-                }
-              });
-              return;
-            }
-          }
-
-          // Check single-line Part 2 True/False statement: *a) / a) / *a. / a. / a*.
-          const tfMatch = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
-          if (tfMatch) {
-            if (mcqOptions.length === 1) flushOrphanCandidatesToStem();
-            const label = (tfMatch[2] || tfMatch[3] || tfMatch[5] || 'a').toLowerCase();
-            const isStar = Boolean(tfMatch[1] || tfMatch[4]);
-            tfStatements.push({
-              label,
-              text: (tfMatch[6] || '').trim(),
-              isTrue: isStar,
-              rawLines: [line]
-            });
-            currentTarget = 'tf';
-            return;
-          }
-
-          // Multi-line continuation appends to last parsed option/statement if active
-          if (currentTarget === 'mcq' && mcqOptions.length > 0) {
-            const lastOpt = mcqOptions[mcqOptions.length - 1];
-            lastOpt.text += (lastOpt.text ? ' ' : '') + line;
-            lastOpt.rawLines.push(line);
-          } else if (currentTarget === 'tf' && tfStatements.length > 0) {
-            const lastSt = tfStatements[tfStatements.length - 1];
-            lastSt.text += (lastSt.text ? ' ' : '') + line;
-            lastSt.rawLines.push(line);
-          } else {
-            stemLines.push(line);
-          }
+          bodyLines.push(line);
         });
 
-        flushOrphanCandidatesToStem();
+        let openParenDepth = 0;
+        const lineEntries = bodyLines.map((line, lIdx) => {
+          const markers = extractAzotaLineMcqMarkers(line, openParenDepth, lIdx === 0);
+          const endsWithSentencePunct = /[\.\:\?\!]\s*$/.test(line);
+          openParenDepth = endsWithSentencePunct ? 0 : countAzotaOpenParens(line, openParenDepth);
+
+          const usableMarkers = (block.partHint === 3 && markers.length > 0 && !markers[0].isLineStart) ? [] : markers;
+          const lineOptions = [];
+          let prefixBeforeFirst = '';
+          if (usableMarkers.length >= 2 || (usableMarkers.length === 1 && usableMarkers[0].isLineStart)) {
+            prefixBeforeFirst = line.slice(0, usableMarkers[0].pos).trim();
+            for (let k = 0; k < usableMarkers.length; k++) {
+              const startPos = usableMarkers[k].pos;
+              const endPos = k + 1 < usableMarkers.length ? usableMarkers[k + 1].pos : line.length;
+              const pTrim = line.slice(startPos, endPos).trim();
+              const mOpt = pTrim.match(/^(?:(\*)\s*([A-D])|([A-D])\s*(\*)|([A-D]))\s*[\.\)\:]\s*(.*)$/);
+              if (mOpt) {
+                lineOptions.push({
+                  label: (mOpt[2] || mOpt[3] || mOpt[5] || 'A').toUpperCase(),
+                  text: (mOpt[6] || '').trim(),
+                  isCorrect: Boolean(mOpt[1] || mOpt[4])
+                });
+              }
+            }
+          }
+          return { line, prefixBeforeFirst, lineOptions };
+        });
+
+        const pushStemLineOrLegacyImg = (line) => {
+          const standaloneImgMatch = line.match(/^\[IMG:([^\]]+)\]$/i);
+          if (standaloneImgMatch && !imageData) {
+            imageData = standaloneImgMatch[1].trim();
+            return;
+          }
+          const embeddedLegacyMatch = line.match(/\[IMG:([^\]]+)\]/i);
+          if (embeddedLegacyMatch && !stemLines.length && !imageData && !line.replace(embeddedLegacyMatch[0], '').trim()) {
+            imageData = embeddedLegacyMatch[1].trim();
+            return;
+          }
+          stemLines.push(line);
+        };
+
+        const canonicalSeq = selectAzotaCanonicalMcq(lineEntries);
+        if (canonicalSeq) {
+          const matchedByLine = new Map();
+          canonicalSeq.matched.forEach(m => {
+            if (!matchedByLine.has(m.lineIdx)) matchedByLine.set(m.lineIdx, []);
+            matchedByLine.get(m.lineIdx).push(m.opt);
+          });
+
+          for (let li = 0; li < lineEntries.length; li++) {
+            const entry = lineEntries[li];
+            if (li < canonicalSeq.startLine) {
+              pushStemLineOrLegacyImg(entry.line);
+              continue;
+            }
+            if (li === canonicalSeq.startLine && entry.prefixBeforeFirst) {
+              pushStemLineOrLegacyImg(entry.prefixBeforeFirst);
+            }
+            const lineMatchedOpts = matchedByLine.get(li);
+            if (lineMatchedOpts && lineMatchedOpts.length > 0) {
+              lineMatchedOpts.forEach(o => mcqOptions.push(o));
+            } else if (mcqOptions.length > 0) {
+              mcqOptions[mcqOptions.length - 1].text += (mcqOptions[mcqOptions.length - 1].text ? ' ' : '') + entry.line;
+            }
+          }
+        } else {
+          explicitKeyLabel = '';
+          let currentTarget = 'stem';
+          bodyLines.forEach(line => {
+            // Check inline Part 2 True/False statements (must start with a) to prevent splitting mid-sentence prose)
+            if (/^\*?\s*a\*?\s*[\)\.]/i.test(line)) {
+              const inlineTfCheck = line.match(/(?:^|\s)(\*?\s*[a-d]\*?\s*[\)])/g);
+              if (inlineTfCheck && inlineTfCheck.length >= 2) {
+                const tfParts = line.split(/(?=(?:^|\s)\*?\s*[a-d]\*?\s*[\)])/g);
+                tfParts.forEach(p => {
+                  const pTrim = p.trim();
+                  const mTf = pTrim.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+                  if (mTf) {
+                    tfStatements.push({
+                      label: (mTf[2] || mTf[3] || mTf[5] || 'a').toLowerCase(),
+                      text: (mTf[6] || '').trim(),
+                      isTrue: Boolean(mTf[1] || mTf[4])
+                    });
+                    currentTarget = 'tf';
+                  } else if (pTrim && currentTarget === 'stem') {
+                    pushStemLineOrLegacyImg(pTrim);
+                  }
+                });
+                return;
+              }
+            }
+
+            // Check single-line Part 2 True/False statement: *a) / a) / *a. / a. / a*.
+            const tfMatch = line.match(/^(?:(\*)\s*([a-d])|([a-d])\s*(\*)|([a-d]))\s*[\)\.]\s*(.*)$/);
+            if (tfMatch) {
+              tfStatements.push({
+                label: (tfMatch[2] || tfMatch[3] || tfMatch[5] || 'a').toLowerCase(),
+                text: (tfMatch[6] || '').trim(),
+                isTrue: Boolean(tfMatch[1] || tfMatch[4])
+              });
+              currentTarget = 'tf';
+              return;
+            }
+
+            if (currentTarget === 'tf' && tfStatements.length > 0) {
+              const lastSt = tfStatements[tfStatements.length - 1];
+              lastSt.text += (lastSt.text ? ' ' : '') + line;
+            } else {
+              pushStemLineOrLegacyImg(line);
+            }
+          });
+        }
+
         const questionText = restoreInlineImgs(stemLines.join('\n').trim());
         const qNumber = block.number || (idx + 1);
 
@@ -11578,7 +11728,7 @@ ANSWER KEYS
             _passageObj: block.passageObj || null,
             text: questionText,
             image: imageData,
-            options: mcqOptions.map(({ rawLines, ...rest }) => rest),
+            options: mcqOptions,
             missingKey: !hasCorrectKey
           });
         } else if (tfStatements.length >= 2) {
@@ -11600,7 +11750,7 @@ ANSWER KEYS
             _passageObj: block.passageObj || null,
             text: questionText,
             image: imageData,
-            statements: tfStatements.map(({ rawLines, ...rest }) => rest)
+            statements: tfStatements
           });
         } else if (questionText || imageData) {
           // Part 3: Short answer (Strictly automatic grading)
